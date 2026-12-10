@@ -10,7 +10,7 @@ const { about } = profile;
     <p class="lead reveal">{about.lead}</p>
     <div class="cols">
       {about.columns.map((c, i) => (
-        <article class="col reveal" style={`transition-delay:${i * 90}ms`}>
+        <article class="col reveal" style={`--d:${i * 120}ms`}>
           <span class="num">0{i + 1}</span>
           <h3>{c.title}</h3>
           <p>{c.text}</p>
@@ -30,6 +30,7 @@ const { about } = profile;
   }
 
   .cols {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     border-top: 1px solid var(--line-strong);

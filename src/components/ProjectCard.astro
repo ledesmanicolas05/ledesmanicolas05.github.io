@@ -28,7 +28,15 @@ const number = String(index + 1).padStart(2, '0');
 const style = p.accent ? `--p-accent:${p.accent}` : '';
 ---
 
-<article class:list={['card', 'reveal', { featured: p.featured }]} style={style}>
+<article class:list={['card', 'spot', 'reveal', { featured: p.featured }]} style={style}>
+  {p.featured && (
+    <Fragment>
+      <span class="tick tl" aria-hidden="true"></span>
+      <span class="tick tr" aria-hidden="true"></span>
+      <span class="tick bl" aria-hidden="true"></span>
+      <span class="tick br" aria-hidden="true"></span>
+    </Fragment>
+  )}
   <div class="media">
     <div class="browser">
       <span></span><span></span><span></span>
@@ -95,20 +103,76 @@ const style = p.accent ? `--p-accent:${p.accent}` : '';
 </article>
 
 <style>
+  @property --angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+
   .card {
     --p-accent: var(--accent);
+    position: relative;
     display: grid;
     grid-template-columns: 1fr;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius);
-    background: linear-gradient(180deg, var(--surface-2), var(--surface));
-    overflow: hidden;
-    transition: border-color 0.3s;
+    background: linear-gradient(160deg, rgba(26, 34, 52, 0.75), rgba(12, 16, 26, 0.85));
+    transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease);
+  }
+
+  /* Animated gradient border, visible on hover. */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(from var(--angle), var(--c1), var(--c2), var(--c3), transparent 60%, var(--c1));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+    animation: border-spin 6s linear infinite;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .card:hover::before {
+    opacity: 1;
   }
 
   .card:hover {
-    border-color: color-mix(in srgb, var(--p-accent) 55%, transparent);
+    transform: translateY(-4px);
+    box-shadow: 0 40px 80px -40px rgba(111, 125, 255, 0.45);
   }
+
+  @keyframes border-spin {
+    to { --angle: 360deg; }
+  }
+
+  /* Corner ticks: technical framing around the featured project. */
+  .tick {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: rgba(169, 139, 255, 0.7);
+    border-style: solid;
+    border-width: 0;
+    z-index: 3;
+    pointer-events: none;
+    transition: transform 0.6s var(--ease);
+  }
+
+  .tl { top: -9px; left: -9px; border-top-width: 1px; border-left-width: 1px; }
+  .tr { top: -9px; right: -9px; border-top-width: 1px; border-right-width: 1px; }
+  .bl { bottom: -9px; left: -9px; border-bottom-width: 1px; border-left-width: 1px; }
+  .br { bottom: -9px; right: -9px; border-bottom-width: 1px; border-right-width: 1px; }
+
+  .card:hover .tl { transform: translate(-4px, -4px); }
+  .card:hover .tr { transform: translate(4px, -4px); }
+  .card:hover .bl { transform: translate(-4px, 4px); }
+  .card:hover .br { transform: translate(4px, 4px); }
 
   .featured {
     grid-template-columns: 1.15fr 1fr;
@@ -116,6 +180,7 @@ const style = p.accent ? `--p-accent:${p.accent}` : '';
 
   .media {
     position: relative;
+    border-radius: var(--radius) var(--radius) 0 0;
     padding: 28px 28px 0;
     background:
       radial-gradient(ellipse 80% 70% at 30% 20%, color-mix(in srgb, var(--p-accent) 28%, transparent), transparent 70%),
@@ -124,6 +189,7 @@ const style = p.accent ? `--p-accent:${p.accent}` : '';
   }
 
   .featured .media {
+    border-radius: var(--radius) 0 0 var(--radius);
     padding: 40px 0 40px 40px;
     display: flex;
     flex-direction: column;
@@ -200,6 +266,8 @@ const style = p.accent ? `--p-accent:${p.accent}` : '';
   }
 
   .body {
+    position: relative;
+    z-index: 1;
     padding: 36px;
     display: flex;
     flex-direction: column;
@@ -231,13 +299,13 @@ const style = p.accent ? `--p-accent:${p.accent}` : '';
   }
 
   .state.live {
-    color: #3ddc84;
-    border-color: rgba(61, 220, 132, 0.35);
+    color: var(--ok);
+    border-color: rgba(52, 211, 153, 0.35);
   }
 
   .state.wip {
-    color: var(--accent-2);
-    border-color: rgba(255, 176, 84, 0.35);
+    color: var(--c2);
+    border-color: rgba(169, 139, 255, 0.35);
   }
 
   h3 {
@@ -307,6 +375,7 @@ const style = p.accent ? `--p-accent:${p.accent}` : '';
       grid-template-columns: 1fr;
     }
     .featured .media {
+      border-radius: var(--radius) var(--radius) 0 0;
       padding: 24px 24px 0;
     }
     .featured .shot {

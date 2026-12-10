@@ -9,12 +9,12 @@ const year = new Date().getFullYear();
 <section id="contacto" class="section contact">
   <div class="wrap">
     <span class="eyebrow reveal">Contacto</span>
-    <h2 class="big reveal">¿Tenés un lugar<br />para <span class="accent">mí</span>?</h2>
+    <h2 class="big reveal">¿Tenés un lugar<br />para <span class="grad">mí</span>?</h2>
     <p class="sub reveal">
       Estoy buscando mi primera oportunidad en un equipo de desarrollo. Si te interesa lo que hago, escribime: respondo rápido.
     </p>
 
-    <a href={`mailto:${contact.email}`} class="mail reveal">
+    <a href={`mailto:${contact.email}`} class="mail spot reveal">
       <Icon name="mail" />
       <span>{contact.email}</span>
       <Icon name="arrow" />
@@ -46,7 +46,7 @@ const year = new Date().getFullYear();
     position: absolute;
     inset: auto 0 0;
     height: 70%;
-    background: radial-gradient(ellipse 60% 60% at 50% 100%, rgba(255, 106, 43, 0.16), transparent 70%);
+    background: radial-gradient(ellipse 60% 60% at 50% 100%, rgba(111, 125, 255, 0.18), transparent 70%);
     z-index: -1;
     pointer-events: none;
   }
@@ -66,6 +66,7 @@ const year = new Date().getFullYear();
   }
 
   .mail {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 16px;
@@ -95,7 +96,7 @@ const year = new Date().getFullYear();
   }
 
   .mail:hover {
-    border-color: var(--accent);
+    border-color: rgba(169, 139, 255, 0.55);
     transform: translateY(-2px);
   }
 

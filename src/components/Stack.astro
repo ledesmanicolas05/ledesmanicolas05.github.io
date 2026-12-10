@@ -5,7 +5,7 @@ import { profile } from '../data/profile';
 <section id="stack" class="section">
   <div class="wrap">
     <span class="eyebrow reveal">Stack</span>
-    <h2 class="section-title reveal">Con qué <span class="accent">trabajo</span>.</h2>
+    <h2 class="section-title reveal">Con qué <span class="grad">trabajo</span>.</h2>
     <p class="sub reveal">
       Mi base es la web: HTML, CSS y JavaScript. No me cierro a ningún lenguaje, y cada proyecto es una excusa para aprender uno nuevo.
     </p>
@@ -74,16 +74,18 @@ import { profile } from '../data/profile';
     border-radius: 999px;
     background: var(--surface);
     font-weight: 500;
-    transition: border-color 0.2s, color 0.2s;
+    transition: border-color 0.3s, color 0.3s, background 0.3s, transform 0.4s var(--ease);
   }
 
   li:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: rgba(79, 209, 232, 0.55);
+    color: #fff;
+    background: rgba(79, 209, 232, 0.08);
+    transform: translateY(-2px);
   }
 
   .learning h3 {
-    color: var(--accent);
+    color: var(--c2);
   }
 
   .learning li {
