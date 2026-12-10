@@ -1,0 +1,119 @@
+---
+import { profile } from '../data/profile';
+
+const links = [
+  { href: '#sobre-mi', label: 'Sobre mí' },
+  { href: '#proyectos', label: 'Proyectos' },
+  { href: '#stack', label: 'Stack' },
+  { href: '#contacto', label: 'Contacto' },
+];
+const initials = profile.name
+  .split(' ')
+  .map((w) => w[0])
+  .join('');
+---
+
+<header class="nav">
+  <a href="#inicio" class="logo" aria-label="Ir al inicio">{initials}</a>
+  <nav aria-label="Secciones">
+    <ul>
+      {links.map((l) => (
+        <li><a href={l.href}>{l.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+  {profile.contact.cv ? (
+    <a href={profile.contact.cv} class="nav-cta" download>CV</a>
+  ) : (
+    <a href={`mailto:${profile.contact.email}`} class="nav-cta">Escribime</a>
+  )}
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: rgba(14, 14, 17, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--text);
+    color: var(--bg);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: -0.02em;
+  }
+
+  ul {
+    display: flex;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ul a {
+    display: block;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    transition: color 0.2s, background 0.2s;
+  }
+
+  ul a:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .nav-cta {
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #120700;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+  }
+
+  .nav-cta:hover {
+    background: var(--accent-2);
+  }
+
+  @media (max-width: 720px) {
+    .nav {
+      top: auto;
+      bottom: 14px;
+      width: calc(100% - 24px);
+      justify-content: space-between;
+    }
+    .logo,
+    .nav-cta {
+      display: none;
+    }
+    ul {
+      width: 100%;
+      justify-content: space-between;
+    }
+    ul a {
+      padding: 9px 12px;
+      font-size: 0.85rem;
+    }
+  }
+</style>

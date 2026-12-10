@@ -1,0 +1,322 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const p = project.data;
+
+const typeLabels: Record<typeof p.type, string> = {
+  'web-app': 'App web',
+  website: 'Sitio web',
+  tool: 'Herramienta',
+  game: 'Juego',
+  bot: 'Bot',
+  other: 'Proyecto',
+};
+const statusLabels: Record<typeof p.status, string> = {
+  live: 'En producción',
+  wip: 'En desarrollo',
+  archived: 'Archivado',
+};
+const number = String(index + 1).padStart(2, '0');
+const style = p.accent ? `--p-accent:${p.accent}` : '';
+---
+
+<article class:list={['card', 'reveal', { featured: p.featured }]} style={style}>
+  <div class="media">
+    <div class="browser">
+      <span></span><span></span><span></span>
+      {p.links.live && <em>{new URL(p.links.live).host}</em>}
+    </div>
+    <Image
+      src={p.cover}
+      alt={p.coverAlt}
+      widths={[640, 1100, 1440]}
+      sizes="(max-width: 900px) 100vw, 640px"
+      class="shot"
+      loading={index === 0 ? 'eager' : 'lazy'}
+    />
+    {p.gallery[0] && (
+      <Image
+        src={p.gallery[0].src}
+        alt={p.gallery[0].alt}
+        widths={[480, 800]}
+        sizes="320px"
+        class="shot-mini"
+        loading="lazy"
+      />
+    )}
+  </div>
+
+  <div class="body">
+    <div class="meta">
+      <span class="no">{number}</span>
+      <span class="badge">{typeLabels[p.type]}</span>
+      <span class:list={['state', p.status]}>{statusLabels[p.status]}</span>
+      <span class="year">{p.year}</span>
+    </div>
+    <h3>{p.title}</h3>
+    <p class="summary">{p.summary}</p>
+
+    {p.highlights.length > 0 && (
+      <ul class="highlights">
+        {p.highlights.map((h) => <li>{h}</li>)}
+      </ul>
+    )}
+
+    <div class="tech">
+      {p.tech.map((t) => <span class="tag">{t}</span>)}
+    </div>
+
+    <div class="links">
+      {p.links.live && (
+        <a href={p.links.live} class="btn btn-project" target="_blank" rel="noopener">
+          Abrir la app <Icon name="external" />
+        </a>
+      )}
+      {p.links.demo && (
+        <a href={p.links.demo} class="btn" target="_blank" rel="noopener">
+          Ver demo <Icon name="external" />
+        </a>
+      )}
+      {p.links.repo && (
+        <a href={p.links.repo} class="btn" target="_blank" rel="noopener">
+          <Icon name="github" /> Código
+        </a>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    --p-accent: var(--accent);
+    display: grid;
+    grid-template-columns: 1fr;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .card:hover {
+    border-color: color-mix(in srgb, var(--p-accent) 55%, transparent);
+  }
+
+  .featured {
+    grid-template-columns: 1.15fr 1fr;
+  }
+
+  .media {
+    position: relative;
+    padding: 28px 28px 0;
+    background:
+      radial-gradient(ellipse 80% 70% at 30% 20%, color-mix(in srgb, var(--p-accent) 28%, transparent), transparent 70%),
+      #0b0d12;
+    overflow: hidden;
+  }
+
+  .featured .media {
+    padding: 40px 0 40px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .browser {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border: 1px solid var(--line-strong);
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+    background: #16181e;
+  }
+
+  .browser span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #3a3c44;
+  }
+
+  .browser em {
+    margin-left: 10px;
+    font-family: var(--mono);
+    font-style: normal;
+    font-size: 0.7rem;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shot {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid var(--line-strong);
+    border-top: 0;
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transform-origin: top left;
+  }
+
+  .featured .shot {
+    border-right: 0;
+  }
+
+  .card:hover .shot {
+    transform: scale(1.025);
+  }
+
+  .shot-mini {
+    position: absolute;
+    right: 24px;
+    bottom: 22px;
+    width: 42%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid color-mix(in srgb, var(--p-accent) 60%, transparent);
+    border-radius: 10px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    transform: rotate(-3deg);
+    transition: transform 0.5s;
+  }
+
+  .card:hover .shot-mini {
+    transform: rotate(0) translateY(-6px);
+  }
+
+  .body {
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .no {
+    color: var(--p-accent);
+    margin-right: 4px;
+  }
+
+  .badge,
+  .state,
+  .year {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+  }
+
+  .state.live {
+    color: #3ddc84;
+    border-color: rgba(61, 220, 132, 0.35);
+  }
+
+  .state.wip {
+    color: var(--accent-2);
+    border-color: rgba(255, 176, 84, 0.35);
+  }
+
+  h3 {
+    margin: 18px 0 10px;
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .summary {
+    margin: 0;
+    color: #c9c9cf;
+  }
+
+  .highlights {
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+
+  .highlights li {
+    position: relative;
+    padding-left: 22px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .highlights li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 10px;
+    height: 2px;
+    background: var(--p-accent);
+  }
+
+  .tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 24px 0 28px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  .btn-project {
+    background: var(--p-accent);
+    border-color: var(--p-accent);
+    color: #0b0b0b;
+  }
+
+  .btn-project:hover {
+    filter: brightness(1.1);
+    border-color: var(--p-accent);
+  }
+
+  @media (max-width: 900px) {
+    .featured {
+      grid-template-columns: 1fr;
+    }
+    .featured .media {
+      padding: 24px 24px 0;
+    }
+    .featured .shot {
+      border-right: 1px solid var(--line-strong);
+    }
+    .shot-mini {
+      display: none;
+    }
+    .body {
+      padding: 26px 22px 28px;
+    }
+  }
+</style>

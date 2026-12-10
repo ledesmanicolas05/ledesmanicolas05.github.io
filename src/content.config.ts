@@ -1,0 +1,37 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+// One Markdown file in src/content/projects/ = one project on the site.
+// This schema validates every file: a missing or wrong field fails the build.
+const projects = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      summary: z.string(),
+      type: z.enum(['web-app', 'website', 'tool', 'game', 'bot', 'other']),
+      status: z.enum(['live', 'wip', 'archived']).default('live'),
+      year: z.number().int(),
+      // Lower numbers show first.
+      order: z.number().default(100),
+      // Featured projects get the large layout.
+      featured: z.boolean().default(false),
+      cover: image(),
+      coverAlt: z.string(),
+      gallery: z.array(z.object({ src: image(), alt: z.string() })).default([]),
+      tech: z.array(z.string()),
+      highlights: z.array(z.string()).default([]),
+      links: z
+        .object({
+          live: z.string().url().optional(),
+          repo: z.string().url().optional(),
+          demo: z.string().url().optional(),
+        })
+        .default({}),
+      // Optional per-project accent color (any CSS color).
+      accent: z.string().optional(),
+    }),
+});
+
+export const collections = { projects };

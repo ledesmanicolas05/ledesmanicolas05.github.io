@@ -1,0 +1,105 @@
+---
+import { profile } from '../data/profile';
+---
+
+<section id="stack" class="section">
+  <div class="wrap">
+    <span class="eyebrow reveal">Stack</span>
+    <h2 class="section-title reveal">Con qué <span class="accent">trabajo</span>.</h2>
+    <p class="sub reveal">
+      Mi base es la web: HTML, CSS y JavaScript. No me cierro a ningún lenguaje, y cada proyecto es una excusa para aprender uno nuevo.
+    </p>
+
+    <div class="rows">
+      {profile.skills.map((g) => (
+        <div class="row reveal">
+          <h3>{g.group}</h3>
+          <ul>
+            {g.items.map((s) => <li>{s}</li>)}
+          </ul>
+        </div>
+      ))}
+      <div class="row learning reveal">
+        <h3>Aprendiendo</h3>
+        <ul>
+          {profile.learning.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sub {
+    max-width: 640px;
+    margin: 22px 0 56px;
+    color: var(--muted);
+  }
+
+  .rows {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    align-items: center;
+    padding: 26px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  h3 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 10px 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    font-weight: 500;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  li:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .learning h3 {
+    color: var(--accent);
+  }
+
+  .learning li {
+    border-style: dashed;
+    background: transparent;
+    color: var(--muted);
+  }
+
+  @media (max-width: 720px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    li {
+      padding: 8px 14px;
+      font-size: 0.92rem;
+    }
+  }
+</style>
