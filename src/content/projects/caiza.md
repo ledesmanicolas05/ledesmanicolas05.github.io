@@ -10,8 +10,13 @@ status: wip
 year: 2026
 order: 2
 featured: true
-cover: ../../assets/projects/caiza/icon.png
-coverAlt: Kaisa, la gata negra en pixel art que es el ícono de Caiza
+cover: ../../assets/projects/caiza/home.jpg
+coverAlt: Pantalla de inicio de Caiza con el disponible del mes y el diagnóstico de Kaisa
+gallery:
+  - src: ../../assets/projects/caiza/cards.jpg
+    alt: Pantalla de tarjetas con el límite ocupado y disponible de cada una
+  - src: ../../assets/projects/caiza/movements.jpg
+    alt: Lista de movimientos con filtros por persona, medio de pago y categoría
 tech: [React Native, Expo, TypeScript, Expo Router, Supabase, PostgreSQL, Jest, EAS]
 highlights:
   - Reparte los gastos en proporción al sueldo de cada uno.
