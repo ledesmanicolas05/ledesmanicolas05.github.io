@@ -15,6 +15,12 @@ coverAlt: Perfil de un jugador en rankingNuzlol, con su rango en SoloQ y Flex y 
 gallery:
   - src: ../../assets/projects/ranking-nuzlol/ranking.png
     alt: Tabla del ranking Nuzlol con el equipo, la línea y el estado de cada jugador
+  - src: ../../assets/projects/ranking-nuzlol/history.png
+    alt: Desafío en curso con el equipo de campeones y las partidas del jugador
+  - src: ../../assets/projects/ranking-nuzlol/retoq.png
+    alt: Lobby del Reto-Q con los jugadores esperando para empezar
+  - src: ../../assets/projects/ranking-nuzlol/profile-2.png
+    alt: Perfil de otro jugador con su rango en SoloQ y Flex
 tech: [Python, Flask, PostgreSQL, SQLAlchemy, JavaScript, HTML, CSS, Riot API, Linux, Caddy]
 highlights:
   - Sincroniza partidas y rangos desde la API de Riot con un worker en segundo plano.
