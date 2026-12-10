@@ -3,6 +3,8 @@
 //  bio, skills, links and CV. No layout code needs to change.
 // ──────────────────────────────────────────────────────────────
 
+import photo from '../assets/profile/photo.webp';
+
 export const profile = {
   name: 'Nicolás Ledesma',
   role: 'Estudiante y desarrollador web',
@@ -10,6 +12,8 @@ export const profile = {
   location: '',
   availability: 'Buscando mi primer trabajo en desarrollo',
   avatar: 'https://github.com/ledesmanicolas05.png?size=460',
+  // Other side of the hero "coin": click the avatar to flip between both.
+  photo,
 
   hero: {
     // Words wrapped in *asterisks* get the accent color.
