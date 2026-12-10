@@ -13,6 +13,7 @@ const p = project.data;
 
 const typeLabels: Record<typeof p.type, string> = {
   'web-app': 'App web',
+  'mobile-app': 'App móvil',
   website: 'Sitio web',
   tool: 'Herramienta',
   game: 'Juego',
@@ -26,9 +27,14 @@ const statusLabels: Record<typeof p.status, string> = {
 };
 const number = String(index + 1).padStart(2, '0');
 const style = p.accent ? `--p-accent:${p.accent}` : '';
+// Every other featured card puts the media on the right.
+const flip = p.featured && index % 2 === 1;
+const phones = [{ src: p.cover, alt: p.coverAlt }, ...p.gallery].slice(0, 3);
+// Square images (an app icon used as a placeholder) are shown whole, not cropped.
+const isSquare = (img: { width: number; height: number }) => img.width / img.height > 0.8;
 ---
 
-<article class:list={['card', 'spot', 'reveal', { featured: p.featured }]} style={style}>
+<article class:list={['card', 'spot', 'reveal', { featured: p.featured, flip, 'is-phone': p.device === 'phone' }]} style={style}>
   {p.featured && (
     <Fragment>
       <span class="tick tl" aria-hidden="true"></span>
@@ -38,27 +44,47 @@ const style = p.accent ? `--p-accent:${p.accent}` : '';
     </Fragment>
   )}
   <div class="media">
-    <div class="browser">
-      <span></span><span></span><span></span>
-      {p.links.live && <em>{new URL(p.links.live).host}</em>}
-    </div>
-    <Image
-      src={p.cover}
-      alt={p.coverAlt}
-      widths={[640, 1100, 1440]}
-      sizes="(max-width: 900px) 100vw, 640px"
-      class="shot"
-      loading={index === 0 ? 'eager' : 'lazy'}
-    />
-    {p.gallery[0] && (
-      <Image
-        src={p.gallery[0].src}
-        alt={p.gallery[0].alt}
-        widths={[480, 800]}
-        sizes="320px"
-        class="shot-mini"
-        loading="lazy"
-      />
+    {p.device === 'phone' ? (
+      <div class="phones">
+        {phones.map((shot, i) => (
+          <div class:list={['phone', `phone-${i}`]}>
+            <span class="notch" aria-hidden="true"></span>
+            <Image
+              src={shot.src}
+              alt={shot.alt}
+              widths={[300, 600]}
+              sizes="240px"
+              class:list={['screen', { contain: isSquare(shot.src) }]}
+              loading={index === 0 && i === 0 ? 'eager' : 'lazy'}
+            />
+          </div>
+        ))}
+      </div>
+    ) : (
+      <Fragment>
+        <div class="browser">
+          <span></span><span></span><span></span>
+          {p.links.live && <em>{new URL(p.links.live).host}</em>}
+        </div>
+        <Image
+          src={p.cover}
+          alt={p.coverAlt}
+          widths={[640, 1100, 1440]}
+          sizes="(max-width: 900px) 100vw, 640px"
+          class="shot"
+          loading={index === 0 ? 'eager' : 'lazy'}
+        />
+        {p.gallery[0] && (
+          <Image
+            src={p.gallery[0].src}
+            alt={p.gallery[0].alt}
+            widths={[480, 800]}
+            sizes="320px"
+            class="shot-mini"
+            loading="lazy"
+          />
+        )}
+      </Fragment>
     )}
   </div>
 
@@ -91,6 +117,11 @@ const style = p.accent ? `--p-accent:${p.accent}` : '';
       {p.links.demo && (
         <a href={p.links.demo} class="btn" target="_blank" rel="noopener">
           Ver demo <Icon name="external" />
+        </a>
+      )}
+      {p.links.download && (
+        <a href={p.links.download} class="btn btn-project" target="_blank" rel="noopener">
+          Descargar <Icon name="download" />
         </a>
       )}
       {p.links.repo && (
@@ -175,7 +206,7 @@ const style = p.accent ? `--p-accent:${p.accent}` : '';
   .card:hover .br { transform: translate(4px, 4px); }
 
   .featured {
-    grid-template-columns: 1.15fr 1fr;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
 
   .media {
@@ -370,8 +401,108 @@ const style = p.accent ? `--p-accent:${p.accent}` : '';
     border-color: var(--p-accent);
   }
 
+  /* Featured cards alternate sides. */
+  .featured.flip {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+
+  .flip .media {
+    order: 2;
+  }
+
+  .featured.flip .media {
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+
+  /* Phone mockups for mobile apps. */
+  .featured.is-phone .media {
+    padding: 44px 32px;
+  }
+
+  .phones {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100%;
+  }
+
+  .phone {
+    position: relative;
+    flex: none;
+    width: 200px;
+    max-width: 44%;
+    aspect-ratio: 9 / 19.5;
+    padding: 7px;
+    border-radius: 34px;
+    background: linear-gradient(160deg, #1c2233, #07080d);
+    border: 1px solid var(--line-strong);
+    box-shadow:
+      0 30px 70px -30px rgba(0, 0, 0, 0.9),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    transition: transform 0.7s var(--ease);
+  }
+
+  .phone + .phone {
+    margin-left: -38px;
+  }
+
+  .phone-0 {
+    z-index: 3;
+  }
+
+  .phone-1 {
+    z-index: 2;
+    transform: translateY(26px) rotate(5deg) scale(0.9);
+  }
+
+  .phone-2 {
+    z-index: 1;
+    transform: translateY(46px) rotate(9deg) scale(0.8);
+  }
+
+  .card:hover .phone-0 {
+    transform: translateY(-8px);
+  }
+
+  .card:hover .phone-1 {
+    transform: translate(14px, 16px) rotate(8deg) scale(0.9);
+  }
+
+  .card:hover .phone-2 {
+    transform: translate(26px, 34px) rotate(13deg) scale(0.8);
+  }
+
+  .notch {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    z-index: 1;
+    width: 28%;
+    height: 14px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: #000;
+  }
+
+  .phone :global(.screen) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 27px;
+    background: #09090b;
+  }
+
+  .phone :global(.screen.contain) {
+    object-fit: contain;
+    object-position: center;
+    padding: 22%;
+    image-rendering: pixelated;
+  }
+
   @media (max-width: 900px) {
-    .featured {
+    .featured,
+    .featured.flip {
       grid-template-columns: 1fr;
     }
     .featured .media {
@@ -380,6 +511,13 @@ const style = p.accent ? `--p-accent:${p.accent}` : '';
     }
     .featured .shot {
       border-right: 1px solid var(--line-strong);
+    }
+    .featured.flip .media {
+      order: 0;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .featured.is-phone .media {
+      padding: 32px 20px 40px;
     }
     .shot-mini {
       display: none;

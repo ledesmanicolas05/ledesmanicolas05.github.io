@@ -10,7 +10,9 @@ const projects = defineCollection({
     z.object({
       title: z.string(),
       summary: z.string(),
-      type: z.enum(['web-app', 'website', 'tool', 'game', 'bot', 'other']),
+      type: z.enum(['web-app', 'mobile-app', 'website', 'tool', 'game', 'bot', 'other']),
+      // How screenshots are framed: a browser window or phone mockups.
+      device: z.enum(['browser', 'phone']).default('browser'),
       status: z.enum(['live', 'wip', 'archived']).default('live'),
       year: z.number().int(),
       // Lower numbers show first.
@@ -27,6 +29,7 @@ const projects = defineCollection({
           live: z.string().url().optional(),
           repo: z.string().url().optional(),
           demo: z.string().url().optional(),
+          download: z.string().url().optional(),
         })
         .default({}),
       // Optional per-project accent color (any CSS color).

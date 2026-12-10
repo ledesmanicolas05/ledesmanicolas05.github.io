@@ -28,11 +28,12 @@ Everything personal lives in **`src/data/profile.ts`**: name, role, headline, bi
 ---
 title: My new project
 summary: One or two sentences on what it does and for whom.
-type: website          # web-app | website | tool | game | bot | other
+type: website          # web-app | mobile-app | website | tool | game | bot | other
+device: browser        # browser (window frame) | phone (up to 3 phone mockups: cover + gallery)
 status: live           # live | wip | archived
 year: 2027
 order: 2               # lower shows first
-featured: false        # true = large two-column card
+featured: false        # true = large two-column card (every other one flips sides)
 cover: ../../assets/projects/my-new-project/cover.png
 coverAlt: What the screenshot shows
 tech: [HTML, CSS, JavaScript]
@@ -42,6 +43,7 @@ highlights:
 links:
   live: https://...
   repo: https://github.com/ledesmanicolas05/...
+  download: https://...  # optional: APK or store link ("Descargar" button)
 accent: '#4f8cff'      # optional: the project's own color
 ---
 ```
