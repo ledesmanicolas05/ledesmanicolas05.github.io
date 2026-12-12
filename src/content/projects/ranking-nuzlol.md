@@ -1,6 +1,6 @@
 ---
 title: rankingNuzlol
-displayUrl: rankingnuzlol
+displayUrl: nuzlol.duckdns.org
 summary: >-
   Plataforma web para un grupo de amigos que juega League of Legends. Lleva un
   ranking con datos reales de la API de Riot y propone desafíos propios: un
@@ -33,7 +33,7 @@ highlights:
   - Reto-Q que arranca solo cuando todos los jugadores confirman que están listos.
   - Desplegado en un servidor Linux propio, con HTTPS automático y base de datos en la nube.
 links:
-  live: https://204-216-140-124.sslip.io
+  live: https://nuzlol.duckdns.org
   repo: https://github.com/ledesmanicolas05/rankingNuzlol
 en:
   summary: >-
