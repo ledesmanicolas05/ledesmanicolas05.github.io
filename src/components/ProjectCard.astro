@@ -27,8 +27,8 @@ const statusLabels: Record<typeof p.status, string> = {
 };
 const number = String(index + 1).padStart(2, '0');
 const style = p.accent ? `--p-accent:${p.accent}` : '';
-// Every other featured card puts the media on the right.
-const flip = p.featured && index % 2 === 1;
+// Every other project puts the media on the left.
+const flip = index % 2 === 1;
 const phones = [{ src: p.cover, alt: p.coverAlt }, ...p.gallery].slice(0, 3);
 // Browser mode: the cover is the big screen, the rest float underneath (max 4).
 const shots = p.gallery.slice(0, 4);
@@ -36,15 +36,16 @@ const shots = p.gallery.slice(0, 4);
 const isSquare = (img: { width: number; height: number }) => img.width / img.height > 0.8;
 ---
 
-<article class:list={['card', 'spot', 'reveal', { featured: p.featured, flip, 'is-phone': p.device === 'phone' }]} style={style}>
-  {p.featured && (
-    <Fragment>
-      <span class="tick tl" aria-hidden="true"></span>
-      <span class="tick tr" aria-hidden="true"></span>
-      <span class="tick bl" aria-hidden="true"></span>
-      <span class="tick br" aria-hidden="true"></span>
-    </Fragment>
-  )}
+<article class:list={['project', { flip, 'is-phone': p.device === 'phone' }]} style={style}>
+  <header class="head">
+    <span class="no">{number}</span>
+    <p class="meta">
+      <span>{typeLabels[p.type]}</span>
+      <span class:list={['state', p.status]}>{statusLabels[p.status]}</span>
+      <span>{p.year}</span>
+    </p>
+  </header>
+
   <div class="media">
     {p.device === 'phone' ? (
       <div class="phones">
@@ -97,12 +98,6 @@ const isSquare = (img: { width: number; height: number }) => img.width / img.hei
   </div>
 
   <div class="body">
-    <div class="meta">
-      <span class="no">{number}</span>
-      <span class="badge">{typeLabels[p.type]}</span>
-      <span class:list={['state', p.status]}>{statusLabels[p.status]}</span>
-      <span class="year">{p.year}</span>
-    </div>
     <h3>{p.title}</h3>
     <p class="summary">{p.summary}</p>
 
@@ -112,13 +107,11 @@ const isSquare = (img: { width: number; height: number }) => img.width / img.hei
       </ul>
     )}
 
-    <div class="tech">
-      {p.tech.map((t) => <span class="tag">{t}</span>)}
-    </div>
+    <p class="tech">{p.tech.join(' / ')}</p>
 
     <div class="links">
       {p.links.live && (
-        <a href={p.links.live} class="btn btn-project" target="_blank" rel="noopener">
+        <a href={p.links.live} class="btn btn-solid" target="_blank" rel="noopener">
           Abrir la app <Icon name="external" />
         </a>
       )}
@@ -128,13 +121,13 @@ const isSquare = (img: { width: number; height: number }) => img.width / img.hei
         </a>
       )}
       {p.links.download && (
-        <a href={p.links.download} class="btn btn-project" target="_blank" rel="noopener">
+        <a href={p.links.download} class="btn btn-solid" target="_blank" rel="noopener">
           Descargar <Icon name="download" />
         </a>
       )}
       {p.links.repo && (
         <a href={p.links.repo} class="btn" target="_blank" rel="noopener">
-          <Icon name="github" /> Código
+          <Icon name="github" /> Ver el código
         </a>
       )}
     </div>
@@ -142,97 +135,139 @@ const isSquare = (img: { width: number; height: number }) => img.width / img.hei
 </article>
 
 <style>
-  @property --angle {
-    syntax: '<angle>';
-    initial-value: 0deg;
-    inherits: false;
-  }
-
-  .card {
+  .project {
     --p-accent: var(--accent);
-    position: relative;
     display: grid;
-    grid-template-columns: 1fr;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: linear-gradient(160deg, rgba(26, 34, 52, 0.75), rgba(12, 16, 26, 0.85));
-    transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line-strong);
   }
 
-  /* Animated gradient border, visible on hover. */
-  .card::before {
+  .head {
+    grid-column: 1 / 13;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+
+  .no {
+    font-family: var(--serif);
+    font-size: clamp(3.2rem, 6vw, 5rem);
+    line-height: 0.8;
+    color: var(--muted);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+  }
+
+  .state::before {
     content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1px;
-    background: conic-gradient(from var(--angle), var(--c1), var(--c2), var(--c3), transparent 60%, var(--c1));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity 0.6s var(--ease);
-    animation: border-spin 6s linear infinite;
-    pointer-events: none;
-    z-index: 2;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
   }
 
-  .card:hover::before {
-    opacity: 1;
+  .state.live::before {
+    background: var(--p-accent);
   }
 
-  .card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 40px 80px -40px rgba(111, 125, 255, 0.45);
+  .state.wip::before {
+    background: transparent;
+    border: 1px solid var(--ink-2);
   }
 
-  @keyframes border-spin {
-    to { --angle: 360deg; }
-  }
-
-  /* Corner ticks: technical framing around the featured project. */
-  .tick {
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    border-color: rgba(169, 139, 255, 0.7);
-    border-style: solid;
-    border-width: 0;
-    z-index: 3;
-    pointer-events: none;
-    transition: transform 0.6s var(--ease);
-  }
-
-  .tl { top: -9px; left: -9px; border-top-width: 1px; border-left-width: 1px; }
-  .tr { top: -9px; right: -9px; border-top-width: 1px; border-right-width: 1px; }
-  .bl { bottom: -9px; left: -9px; border-bottom-width: 1px; border-left-width: 1px; }
-  .br { bottom: -9px; right: -9px; border-bottom-width: 1px; border-right-width: 1px; }
-
-  .card:hover .tl { transform: translate(-4px, -4px); }
-  .card:hover .tr { transform: translate(4px, -4px); }
-  .card:hover .bl { transform: translate(-4px, 4px); }
-  .card:hover .br { transform: translate(4px, 4px); }
-
-  .featured {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  /* Text narrow on one side, the work wide on the other; odd rows mirror. */
+  .body {
+    grid-column: 1 / 6;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
   }
 
   .media {
-    position: relative;
-    border-radius: var(--radius) var(--radius) 0 0;
-    padding: 28px 28px 0;
-    background:
-      radial-gradient(ellipse 80% 70% at 30% 20%, color-mix(in srgb, var(--p-accent) 28%, transparent), transparent 70%),
-      #0b0d12;
-    overflow: hidden;
+    grid-column: 6 / 13;
+    grid-row: 2;
   }
 
-  .featured .media {
-    border-radius: var(--radius) 0 0 var(--radius);
-    padding: 40px 0 40px 40px;
+  .flip .body {
+    grid-column: 8 / 13;
+  }
+
+  .flip .media {
+    grid-column: 1 / 8;
+  }
+
+  h3 {
+    margin: 0 0 18px;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2.4rem, 4.4vw, 3.8rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+
+  .summary {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .highlights {
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .highlights li {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+
+  .tech {
+    margin: 24px 0 32px;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  .links {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  /* ── Media panel ── */
+  .media {
+    position: relative;
+    padding: clamp(20px, 3vw, 36px);
+    border-radius: var(--radius);
+    background: var(--panel);
+    overflow: hidden;
   }
 
   .browser {
@@ -240,42 +275,37 @@ const isSquare = (img: { width: number; height: number }) => img.width / img.hei
     align-items: center;
     gap: 6px;
     padding: 10px 14px;
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--line);
     border-bottom: 0;
-    border-radius: 12px 12px 0 0;
-    background: #16181e;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--panel-2);
   }
 
   .browser span {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: #3a3c44;
+    background: rgba(236, 231, 220, 0.18);
   }
 
   .browser em {
     margin-left: 10px;
     font-family: var(--mono);
     font-style: normal;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: var(--muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  /* Big screenshot inside the browser frame. */
   .stage {
     position: relative;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--line);
     border-top: 0;
-    background: #0b0d12;
-  }
-
-  .featured .stage {
-    border-right: 0;
+    background: var(--bg);
   }
 
   .stage :global(img),
@@ -288,12 +318,12 @@ const isSquare = (img: { width: number; height: number }) => img.width / img.hei
   }
 
   .stage :global(img) {
-    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-    transform-origin: top left;
+    transition: transform 700ms var(--ease);
+    transform-origin: top center;
   }
 
-  .card:hover .stage :global(img) {
-    transform: scale(1.025);
+  .media:hover .stage :global(img) {
+    transform: scale(1.02);
   }
 
   /* Floating screenshots: click one and it trades places with the big one. */
@@ -302,57 +332,39 @@ const isSquare = (img: { width: number; height: number }) => img.width / img.hei
     z-index: 2;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-    margin: -9% 24px 0 20px;
+    gap: 12px;
+    margin: -7% 16px 0;
   }
 
   .thumb {
-    --r: calc((var(--i) - 1.5) * 2.4deg);
     position: relative;
     aspect-ratio: 16 / 10;
     padding: 0;
     overflow: hidden;
-    border: 1px solid color-mix(in srgb, var(--p-accent) 55%, transparent);
-    border-radius: 10px;
-    background: #0b0d12;
-    box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.8);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.8);
     cursor: pointer;
-    transform: rotate(var(--r));
-    animation: drift 5.5s ease-in-out calc(var(--i) * -1.3s) infinite;
-    transition: border-color 0.4s, box-shadow 0.4s;
+    animation: drift 6s ease-in-out calc(var(--i) * -1.5s) infinite;
+    transition:
+      border-color var(--base) var(--ease),
+      transform var(--base) var(--ease);
   }
 
   @keyframes drift {
-    0%, 100% { translate: 0 0; }
-    50% { translate: 0 -9px; }
-  }
-
-  .thumb::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
-    transform: translateX(-110%);
-    transition: transform 0.7s var(--ease);
-    pointer-events: none;
+    50% { translate: 0 -6px; }
   }
 
   .thumb:hover,
   .thumb:focus-visible {
     animation-play-state: paused;
     border-color: var(--p-accent);
-    box-shadow: 0 24px 50px -14px color-mix(in srgb, var(--p-accent) 55%, transparent);
-    transform: rotate(0deg) translateY(-8px) scale(1.06);
-    transition: transform 0.45s var(--ease), border-color 0.4s, box-shadow 0.4s;
+    transform: translateY(-4px);
   }
 
-  .thumb:hover::after {
-    transform: translateX(110%);
-  }
-
-  .thumb:focus-visible {
-    outline: 2px solid var(--p-accent);
-    outline-offset: 3px;
+  .thumb:active {
+    transform: translateY(-2px) scale(0.97);
   }
 
   /* While a swap is flying, the real images wait hidden under the ghosts. */
@@ -372,189 +384,59 @@ const isSquare = (img: { width: number; height: number }) => img.width / img.hei
     box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.85);
   }
 
-  .body {
-    position: relative;
-    z-index: 1;
-    padding: 36px;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  .no {
-    color: var(--p-accent);
-    margin-right: 4px;
-  }
-
-  .badge,
-  .state,
-  .year {
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--line-strong);
-    color: var(--muted);
-  }
-
-  .state.live {
-    color: var(--ok);
-    border-color: rgba(52, 211, 153, 0.35);
-  }
-
-  .state.wip {
-    color: var(--c2);
-    border-color: rgba(169, 139, 255, 0.35);
-  }
-
-  h3 {
-    margin: 18px 0 10px;
-    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-  }
-
-  .summary {
-    margin: 0;
-    color: #c9c9cf;
-  }
-
-  .highlights {
-    margin: 22px 0 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 10px;
-  }
-
-  .highlights li {
-    position: relative;
-    padding-left: 22px;
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-
-  .highlights li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.62em;
-    width: 10px;
-    height: 2px;
-    background: var(--p-accent);
-  }
-
-  .tech {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin: 24px 0 28px;
-  }
-
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: auto;
-  }
-
-  .btn-project {
-    background: var(--p-accent);
-    border-color: var(--p-accent);
-    color: #0b0b0b;
-  }
-
-  .btn-project:hover {
-    filter: brightness(1.1);
-    border-color: var(--p-accent);
-  }
-
-  /* Featured cards alternate sides. */
-  .featured.flip {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  }
-
-  .flip .media {
-    order: 2;
-  }
-
-  .featured.flip .media {
-    border-radius: 0 var(--radius) var(--radius) 0;
-  }
-
-  /* Phone mockups for mobile apps. */
-  .featured.is-phone .media {
-    padding: 44px 32px;
-  }
-
+  /* ── Phone mockups for mobile apps ── */
   .phones {
     display: flex;
     justify-content: center;
-    align-items: center;
-    min-height: 100%;
+    align-items: flex-start;
+    padding-block: 12px;
   }
 
   .phone {
     position: relative;
     flex: none;
     width: 200px;
-    max-width: 44%;
+    max-width: 32%;
     aspect-ratio: 9 / 19.5;
-    padding: 7px;
-    border-radius: 34px;
-    background: linear-gradient(160deg, #1c2233, #07080d);
+    padding: 6px;
+    border-radius: 30px;
+    background: #050505;
     border: 1px solid var(--line-strong);
-    box-shadow:
-      0 30px 70px -30px rgba(0, 0, 0, 0.9),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-    transition: transform 0.7s var(--ease);
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+    transition: transform 600ms var(--ease);
   }
 
   .phone + .phone {
-    margin-left: -38px;
-  }
-
-  .phone-0 {
-    z-index: 3;
+    margin-left: 18px;
   }
 
   .phone-1 {
-    z-index: 2;
-    transform: translateY(26px) rotate(5deg) scale(0.9);
+    transform: translateY(40px);
   }
 
   .phone-2 {
-    z-index: 1;
-    transform: translateY(46px) rotate(9deg) scale(0.8);
+    transform: translateY(80px);
   }
 
-  .card:hover .phone-0 {
-    transform: translateY(-8px);
+  .media:hover .phone-0 {
+    transform: translateY(-6px);
   }
 
-  .card:hover .phone-1 {
-    transform: translate(14px, 16px) rotate(8deg) scale(0.9);
+  .media:hover .phone-1 {
+    transform: translateY(28px);
   }
 
-  .card:hover .phone-2 {
-    transform: translate(26px, 34px) rotate(13deg) scale(0.8);
+  .media:hover .phone-2 {
+    transform: translateY(62px);
   }
 
   .notch {
     position: absolute;
-    top: 14px;
+    top: 13px;
     left: 50%;
     z-index: 1;
     width: 28%;
-    height: 14px;
+    height: 13px;
     transform: translateX(-50%);
     border-radius: 999px;
     background: #000;
@@ -565,8 +447,8 @@ const isSquare = (img: { width: number; height: number }) => img.width / img.hei
     height: 100%;
     object-fit: cover;
     object-position: top;
-    border-radius: 27px;
-    background: #09090b;
+    border-radius: 24px;
+    background: var(--bg);
   }
 
   .phone :global(.screen.contain) {
@@ -576,36 +458,57 @@ const isSquare = (img: { width: number; height: number }) => img.width / img.hei
     image-rendering: pixelated;
   }
 
+  .is-phone .media {
+    padding-bottom: calc(clamp(20px, 3vw, 36px) + 80px);
+  }
+
   @media (max-width: 900px) {
-    .featured,
-    .featured.flip {
-      grid-template-columns: 1fr;
+    .head {
+      margin-bottom: 28px;
     }
-    .featured .media {
-      border-radius: var(--radius) var(--radius) 0 0;
-      padding: 24px 24px 0;
+    .body,
+    .flip .body {
+      grid-column: 1 / 13;
+      grid-row: 3;
+      margin-top: 32px;
     }
-    .featured .stage {
-      border-right: 1px solid var(--line-strong);
+    .media,
+    .flip .media {
+      grid-column: 1 / 13;
+      grid-row: 2;
     }
     .thumbs {
-      gap: 8px;
-      margin: -7% 10px 18px;
+      gap: 10px;
+      margin: -6% 8px 0;
     }
-    .thumb {
-      border-radius: 7px;
+    .phone {
+      border-radius: 22px;
+      padding: 4px;
     }
-    .featured.flip .media {
-      order: 0;
-      border-radius: var(--radius) var(--radius) 0 0;
+    .phone :global(.screen) {
+      border-radius: 18px;
     }
-    .featured.is-phone .media {
-      padding: 32px 20px 40px;
+    .phone + .phone {
+      margin-left: 10px;
     }
-    .body {
-      padding: 26px 22px 28px;
+    .phone-1 { transform: translateY(24px); }
+    .phone-2 { transform: translateY(48px); }
+    .is-phone .media {
+      padding-bottom: 68px;
     }
   }
+
+  @media (max-width: 520px) {
+    .thumbs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 14px 0 0;
+    }
+    .links .btn {
+      flex: 1 1 100%;
+      justify-content: center;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .thumb {
       animation: none;
@@ -618,17 +521,20 @@ const isSquare = (img: { width: number; height: number }) => img.width / img.hei
   const EASE = 'cubic-bezier(0.65, 0, 0.2, 1)';
 
   // A floating copy of `img` placed exactly over `from`, flown to `to`.
-  function fly(img: HTMLImageElement, from: DOMRect, to: DOMRect, radius: [string, string], lift: number) {
+  async function fly(img: HTMLImageElement, from: DOMRect, to: DOMRect, lift: number, ready: Promise<unknown>) {
     const ghost = img.cloneNode() as HTMLImageElement;
     ghost.className = 'swap-ghost';
     ghost.removeAttribute('loading');
+    ghost.src = img.currentSrc || img.src;
     Object.assign(ghost.style, {
       left: `${from.left + scrollX}px`,
       top: `${from.top + scrollY}px`,
       width: `${from.width}px`,
       height: `${from.height}px`,
     });
+    await ghost.decode().catch(() => {});
     document.body.append(ghost);
+    await ready;
     const dx = to.left - from.left;
     const dy = to.top - from.top;
     const sx = to.width / from.width;
@@ -636,19 +542,19 @@ const isSquare = (img: { width: number; height: number }) => img.width / img.hei
     // Arc the path: the ghost rises (or dips) mid-flight instead of sliding straight.
     const anim = ghost.animate(
       [
-        { transform: 'translate(0, 0) scale(1, 1) rotate(0deg)', borderRadius: radius[0] },
+        { transform: 'translate(0, 0) scale(1, 1) rotate(0deg)' },
         {
           transform: `translate(${dx / 2}px, ${dy / 2 + lift}px) scale(${(1 + sx) / 2}, ${(1 + sy) / 2}) rotate(${lift > 0 ? 3 : -3}deg)`,
           offset: 0.5,
         },
-        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy}) rotate(0deg)`, borderRadius: radius[1] },
+        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy}) rotate(0deg)` },
       ],
       { duration: 760, easing: EASE },
     );
     return anim.finished.then(() => ghost.remove());
   }
 
-  document.querySelectorAll<HTMLElement>('.card').forEach((card) => {
+  document.querySelectorAll<HTMLElement>('.project').forEach((card) => {
     const stage = card.querySelector<HTMLElement>('[data-stage]');
     if (!stage) return;
     let busy = false;
@@ -668,17 +574,19 @@ const isSquare = (img: { width: number; height: number }) => img.width / img.hei
         busy = true;
         const a = stage.getBoundingClientRect();
         const b = thumb.getBoundingClientRect();
+        // Both ghosts decode first; only then are the real images hidden, so nothing flashes empty.
+        let go!: () => void;
+        const ready = new Promise<void>((r) => (go = r));
+        const flights = [fly(small, b, a, -60, ready), fly(big, a, b, 40, ready)];
+        await new Promise((r) => requestAnimationFrame(r));
+        await Promise.all([small, big].map((i) => i.decode().catch(() => {})));
         stage.classList.add('is-busy');
         thumb.classList.add('is-busy');
-        await Promise.all([
-          fly(small, b, a, ['10px', '0px'], -60),
-          fly(big, a, b, ['0px', '10px'], 40),
-          new Promise((r) => setTimeout(r, 380)).then(swap),
-        ]);
+        go();
+        await Promise.all([...flights, new Promise((r) => setTimeout(r, 380)).then(swap)]);
         stage.classList.remove('is-busy');
         thumb.classList.remove('is-busy');
         // Landing: a soft settle on both.
-        stage.animate([{ filter: 'brightness(1.35)' }, { filter: 'brightness(1)' }], { duration: 500, easing: 'ease-out' });
         thumb.animate([{ scale: '0.9' }, { scale: '1.04' }, { scale: '1' }], { duration: 450, easing: 'ease-out' });
         busy = false;
       });

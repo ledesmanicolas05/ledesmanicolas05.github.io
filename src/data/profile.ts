@@ -16,40 +16,46 @@ export const profile = {
   photo,
 
   hero: {
-    // Words wrapped in *asterisks* get the accent color.
-    headline: 'Convierto *ideas* en productos reales con código e *IA*.',
+    // Words wrapped in *asterisks* are set in italic.
+    headline: 'Hago apps completas, desde *la idea* hasta *el servidor*.',
     intro:
-      'Soy estudiante y desarrollo sitios web por mi cuenta. Me gusta pensar ideas, diseñarlas y llevarlas a producción, usando la inteligencia artificial como una herramienta más del equipo.',
+      'Soy estudiante y programo por mi cuenta. Hice un ranking de League of Legends que corre en mi propio servidor Linux y una app de finanzas para parejas en React Native.',
+    // Short facts shown under the hero, set in mono.
+    facts: [
+      { k: 'En producción', v: 'rankingNuzlol' },
+      { k: 'En desarrollo', v: 'Caiza, app móvil' },
+      { k: 'Base', v: 'HTML, CSS, JS, Python' },
+    ],
   },
 
   about: {
-    title: 'Estudiante. Creador. Curioso.',
+    title: 'Aprendí a programar *publicando cosas*.',
     lead:
-      'Aprendo construyendo. En vez de quedarme en la teoría, agarro una idea y la llevo hasta algo que la gente pueda abrir y usar. La IA es parte de mi forma de trabajar: sé darle buenas instrucciones, revisar lo que propone y convertirlo en código que funciona.',
+      'Empecé con tutoriales, pero lo que más me enseñó fue poner proyectos en internet: un servidor que se cae, una consulta que tarda, un amigo que encuentra un bug. Con la IA trabajo como con un compañero: le doy contexto preciso, reviso lo que propone y me quedo solo con lo que entiendo.',
     columns: [
       {
         title: 'Qué hago',
-        text: 'Sitios y aplicaciones web con HTML, CSS y JavaScript, y cuando hace falta, backend con Python y bases de datos.',
+        text: 'Sitios y apps web con HTML, CSS y JavaScript. Cuando hace falta, backend en Python con Flask y una base de datos PostgreSQL.',
       },
       {
         title: 'Cómo trabajo',
-        text: 'Diseño de prompts, desarrollo asistido por IA y mucha prueba y error. Me importa que lo que hago se vea bien y ande en producción.',
+        text: 'Publico temprano y corrijo con lo que pasa de verdad. Prefiero algo andando que mejora a algo perfecto que nadie ve. Me importa que se vea bien y que no se caiga.',
       },
       {
-        title: 'Qué sigue',
-        text: 'Sumar experiencia en un equipo real, aprender más lenguajes y frameworks, y mejorar mi inglés.',
+        title: 'Qué busco',
+        text: 'Mi primer puesto en un equipo de desarrollo, para aprender de gente con más experiencia. También estoy mejorando mi inglés.',
       },
     ],
   },
 
   // Each group is a row in the "Stack" section.
   skills: [
-    { group: 'Frontend', items: ['HTML', 'CSS', 'JavaScript', 'Diseño responsive'] },
-    { group: 'Backend y datos', items: ['Python', 'Flask', 'PostgreSQL', 'APIs REST'] },
-    { group: 'IA', items: ['Prompt engineering', 'Desarrollo asistido por IA', 'Automatización'] },
-    { group: 'Herramientas', items: ['Git y GitHub', 'Linux', 'Deploy en la nube'] },
+    { group: 'Frontend', items: ['HTML', 'CSS', 'JavaScript', 'Astro'] },
+    { group: 'Backend y datos', items: ['Python', 'Flask', 'PostgreSQL', 'SQLAlchemy'] },
+    { group: 'Móvil', items: ['React Native', 'Expo', 'Supabase'] },
+    { group: 'Servidor', items: ['Linux', 'Caddy', 'Git y GitHub'] },
   ],
-  learning: ['TypeScript', 'Frameworks modernos', 'Inglés'],
+  learning: ['TypeScript', 'Tests con Jest', 'Inglés'],
 
   contact: {
     email: 'ledesmanicolas328@gmail.com',

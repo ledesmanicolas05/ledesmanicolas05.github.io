@@ -3,7 +3,7 @@ import { profile } from '../data/profile';
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 
-// Split the headline into words; "*word*" gets the gradient. Each word rises
+// Split the headline into words; "*word*" is set in italic. Each word rises
 // out of its own mask with a small stagger.
 const words = profile.hero.headline
   .split(/(\*[^*]+\*)/)
@@ -26,7 +26,7 @@ const words = profile.hero.headline
 // come back showing the next word of their list.
 const chips = [
   ['<html />', 'git push', 'npm run dev', '<div>', 'deploy âœ“'],
-  ['prompt â†’ code', 'ai.generate()', 'idea++', 'ctx: "web"', 'fix(bug)'],
+  ['git commit', 'flask run', 'idea++', 'expo start', 'fix(bug)'],
   ['{ js }', '() => {}', '.css { }', 'SELECT *', 'await fetch()'],
 ];
 const status = [profile.availability, profile.location].filter(Boolean).join(' Â· ');
@@ -34,27 +34,29 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
 
 <section id="inicio" class="hero">
   <div class="wrap hero-grid">
-    <div class="hero-text">
-      <p class="status rise" style="--i:0"><span class="dot" aria-hidden="true"></span>{status}</p>
-      <p class="hello rise" style="--i:1">Hola, soy <strong>{profile.name}</strong> â€” {profile.role.toLowerCase()}</p>
-      <h1 aria-label={profile.hero.headline.replaceAll('*', '')}>
-        {words.map((x, i) => (
-          <span class="mask" aria-hidden="true">
-            <span class="word" style={`--i:${i + 2}`}><span class:list={{ grad: x.accent }}>{x.w}</span>{x.tail}</span>
-          </span>
-        ))}
-      </h1>
-      <p class="intro rise" style={`--i:${words.length + 2}`}>{profile.hero.intro}</p>
-      <div class="actions rise" style={`--i:${words.length + 3}`}>
-        <a href="#proyectos" class="btn btn-primary">Ver proyectos <Icon name="arrow" /></a>
+    <p class="meta rise" style="--i:0">
+      <span class="dot" aria-hidden="true"></span>{status}
+    </p>
+    <p class="meta who rise" style="--i:0">Portfolio Â· {new Date().getFullYear()}</p>
+
+    <h1 aria-label={profile.hero.headline.replaceAll('*', '')}>
+      {words.map((x, i) => (
+        <span class="mask" aria-hidden="true">
+          <span class="word" style={`--i:${i + 1}`}>{x.accent ? <em>{x.w}</em> : x.w}{x.tail}</span>
+        </span>
+      ))}
+    </h1>
+
+    <div class="side">
+      <p class="intro rise" style={`--i:${words.length + 1}`}>{profile.hero.intro}</p>
+      <div class="actions rise" style={`--i:${words.length + 2}`}>
+        <a href="#proyectos" class="btn btn-solid">Ver proyectos <Icon name="arrow" /></a>
         <a href={profile.contact.github} class="btn" target="_blank" rel="noopener"><Icon name="github" /> GitHub</a>
-        <a href={profile.contact.linkedin} class="btn" target="_blank" rel="noopener"><Icon name="linkedin" /> LinkedIn</a>
       </div>
     </div>
 
-    <div class="avatar-wrap rise" style="--i:4">
+    <div class="avatar-wrap rise" style="--i:3">
       <div class="orbit" aria-hidden="true"></div>
-      <div class="ring" aria-hidden="true"></div>
       <!-- Coin: click / tap flips between the GitHub avatar and the photo. -->
       <button type="button" class="coin" aria-pressed="false" aria-label="Girar la moneda para ver mi foto">
         <span class="tilt">
@@ -75,6 +77,15 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
         <span class={`chip chip-${'abc'[i]}`} data-words={JSON.stringify(c)} aria-hidden="true">{c[0]}</span>
       ))}
     </div>
+
+    <dl class="facts rise" style={`--i:${words.length + 3}`}>
+      {profile.hero.facts.map((f) => (
+        <div>
+          <dt>{f.k}</dt>
+          <dd>{f.v}</dd>
+        </div>
+      ))}
+    </dl>
   </div>
 
   <script>
@@ -96,8 +107,11 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
       const dy = r.top + r.height / 2 - cy;
       const len = Math.hypot(dx, dy) || 1;
       const push = 70 + Math.random() * 40;
-      const x = (dx / len) * push;
-      const y = (dy / len) * push - 20;
+      let x = (dx / len) * push;
+      let y = (dy / len) * push - 20;
+      // Keep the chip on screen: clamp its flight to the viewport (8px margin).
+      x = Math.max(8 - r.left, Math.min(innerWidth - 8 - r.right, x));
+      y = Math.max(8 - r.top, Math.min(innerHeight - 8 - r.bottom, y));
       const spin = (Math.random() < 0.5 ? -1 : 1) * (240 + Math.random() * 300);
       chip.getAnimations().forEach((a) => a instanceof CSSAnimation || a.cancel());
       const anim = chip.animate(
@@ -130,17 +144,6 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
     });
   </script>
 
-  <div class="marquee" aria-hidden="true">
-    <div class="track">
-      {[0, 1].map(() => (
-        <div class="group">
-          {profile.skills.flatMap((g) => g.items).map((s) => (
-            <span>{s}<i></i></span>
-          ))}
-        </div>
-      ))}
-    </div>
-  </div>
 </section>
 
 <style>
@@ -149,107 +152,82 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding-top: 110px;
-    position: relative;
+    padding: 112px 0 32px;
   }
 
+  /* Asymmetric 12-column grid: headline wide on the left, coin low on the right. */
   .hero-grid {
     display: grid;
-    grid-template-columns: 1.25fr 0.75fr;
-    gap: 48px;
-    align-items: center;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: end;
   }
 
-  /* Entrance: rise + un-blur with a per-element stagger (--i). */
-  .rise,
-  .word {
-    animation: rise 1.1s var(--ease) both;
-    animation-delay: calc(var(--i) * 70ms + 150ms);
-  }
-
-  .rise {
-    animation-name: rise-soft;
-  }
-
-  @keyframes rise {
-    from {
-      transform: translateY(105%);
-    }
-  }
-
-  @keyframes rise-soft {
-    from {
-      opacity: 0;
-      transform: translateY(18px);
-      filter: blur(6px);
-    }
-  }
-
-  .status {
-    display: inline-flex;
+  .meta {
+    grid-row: 1;
+    grid-column: 1 / 7;
+    display: flex;
     align-items: center;
     gap: 10px;
-    margin: 0 0 26px;
-    padding: 7px 14px;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    background: var(--surface);
+    margin: 0 0 32px;
     font-family: var(--mono);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--muted);
+  }
+
+  .who {
+    grid-column: 7 / 13;
+    justify-content: flex-end;
   }
 
   .dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--ok);
-    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6);
-    animation: pulse 2.2s infinite;
-  }
-
-  @keyframes pulse {
-    70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
-  }
-
-  .hello {
-    margin: 0 0 14px;
-    color: var(--muted);
-    font-size: 1.05rem;
-  }
-
-  .hello strong {
-    color: var(--text);
+    background: var(--accent);
   }
 
   h1 {
+    grid-row: 2;
+    grid-column: 1 / 10;
     margin: 0;
-    font-size: clamp(2.6rem, 6.4vw, 5.4rem);
-    line-height: 1.02;
-    letter-spacing: -0.045em;
-    font-weight: 700;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(3rem, 7.6vw, 7.4rem);
+    line-height: 0.92;
+    letter-spacing: -0.025em;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
   }
 
   .mask {
     display: inline-block;
     overflow: hidden;
     vertical-align: top;
-    padding-bottom: 0.08em;
-    margin-right: 0.24em;
+    padding: 0 0.04em 0.1em 0;
+    margin-right: 0.2em;
   }
 
   .word {
     display: inline-block;
   }
 
+  .side {
+    grid-row: 3;
+    grid-column: 1 / 7;
+    margin-top: 40px;
+  }
+
   .intro {
-    max-width: 560px;
-    margin: 28px 0 36px;
-    color: var(--muted);
-    font-size: 1.1rem;
+    max-width: 52ch;
+    margin: 0 0 32px;
+    color: var(--ink-2);
+    font-size: 1.08rem;
   }
 
   .actions {
@@ -258,10 +236,66 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
     gap: 12px;
   }
 
+  /* Entrance, once on load: words rise out of their masks, the rest fades up. */
+  .word {
+    animation: rise 600ms var(--ease) both;
+    animation-delay: calc(var(--i) * 30ms + 60ms);
+  }
+
+  .rise {
+    animation: rise-soft 500ms var(--ease) both;
+    animation-delay: calc(var(--i) * 30ms + 100ms);
+  }
+
+  @keyframes rise {
+    from { transform: translateY(105%); }
+  }
+
+  @keyframes rise-soft {
+    from {
+      opacity: 0.01;
+      transform: translateY(10px);
+    }
+  }
+
+  .facts {
+    grid-row: 4;
+    grid-column: 1 / 13;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 56px 0 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .facts div {
+    padding: 18px 24px 0 0;
+  }
+
+  .facts div + div {
+    padding-left: 24px;
+    border-left: 1px solid var(--line);
+  }
+
+  dt {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-size: 1rem;
+  }
+
   .avatar-wrap {
+    grid-row: 2 / 4;
+    grid-column: 10 / 13;
+    align-self: end;
+    justify-self: end;
     position: relative;
-    justify-self: center;
-    width: min(330px, 80vw);
+    width: min(300px, 100%);
     aspect-ratio: 1;
   }
 
@@ -294,7 +328,7 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
 
   /* Hint: every few seconds the coin tips over a little, until it is first used. */
   .tilt {
-    transition: transform 0.6s var(--ease);
+    transition: transform 500ms var(--ease);
     animation: wobble 5s var(--ease) 2.4s infinite;
   }
 
@@ -304,7 +338,7 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
 
   .coin:hover .tilt {
     animation: none;
-    transform: rotateY(-18deg) rotateX(6deg);
+    transform: rotateY(-16deg) rotateX(5deg);
   }
 
   @keyframes wobble {
@@ -315,7 +349,7 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
   }
 
   .inner {
-    transition: transform 0.95s cubic-bezier(0.45, 0, 0.2, 1.25);
+    transition: transform 900ms cubic-bezier(0.45, 0, 0.2, 1.25);
   }
 
   .coin[aria-pressed='true'] .inner {
@@ -324,19 +358,19 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
 
   /* Small jump while it flips. */
   .coin.tossing {
-    animation: toss 0.95s var(--ease);
+    animation: toss 900ms var(--ease);
   }
 
   @keyframes toss {
-    45% { transform: translateY(-18px) scale(1.05); }
+    45% { transform: translateY(-16px) scale(1.04); }
   }
 
   .face {
     overflow: hidden;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    border: 6px solid var(--bg);
-    background: var(--slate);
+    border: 5px solid #8a5a1f;
+    background: var(--panel);
     transform: translateZ(3px);
   }
 
@@ -350,69 +384,37 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
     object-fit: cover;
   }
 
-  /* Coin thickness: stacked rims between both faces. */
+  /* Coin thickness: stacked bronze rims between both faces. */
   .edge {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: linear-gradient(110deg, #3b4270, var(--c1) 40%, var(--c3) 60%, #2a3350);
+    background: #8a5a1f;
     transform: translateZ(1.5px);
   }
 
   .e2 { transform: translateZ(0); }
   .e3 { transform: translateZ(-1.5px); }
 
-  /* Shine sweeping across the face while hovering. */
-  .face::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.28) 48%, transparent 62%);
-    transform: translateX(-110%);
-    transition: transform 0.9s var(--ease);
-  }
-
-  .coin:hover .face::after {
-    transform: translateX(110%);
-  }
-
-  /* Rotating gradient ring hugging the avatar. */
-  .ring {
-    position: absolute;
-    inset: -5px;
-    pointer-events: none;
-    border-radius: 50%;
-    background: conic-gradient(from 0deg, var(--c1), var(--c2), var(--c3), transparent 70%, var(--c1));
-    /* Hollow: only a thin rim, so nothing shows through while the coin flips. */
-    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
-    mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
-    animation: spin 8s linear infinite;
-    filter: drop-shadow(0 0 24px rgba(111, 125, 255, 0.45));
-  }
-
-  /* Outer hairline orbit. */
+  /* Hairline orbit with a single amber point. */
   .orbit {
     position: absolute;
-    inset: -28px;
+    inset: -22px;
     pointer-events: none;
     border-radius: 50%;
     border: 1px solid var(--line-strong);
+    animation: spin 30s linear infinite;
   }
 
   .orbit::after {
     content: '';
     position: absolute;
     top: 50%;
-    left: -4px;
-    width: 7px;
-    height: 7px;
+    left: -3px;
+    width: 5px;
+    height: 5px;
     border-radius: 50%;
-    background: var(--c3);
-    box-shadow: 0 0 12px var(--c3);
-  }
-
-  .orbit {
-    animation: spin 22s linear infinite reverse;
+    background: var(--ink-2);
   }
 
   @keyframes spin {
@@ -423,92 +425,83 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
     position: absolute;
     z-index: 2;
     pointer-events: none;
-    padding: 7px 12px;
+    padding: 6px 10px;
     border: 1px solid var(--line-strong);
-    border-radius: 10px;
-    background: rgba(12, 16, 26, 0.8);
-    backdrop-filter: blur(10px);
+    border-radius: var(--radius);
+    background: var(--panel);
     font-family: var(--mono);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
+    color: var(--ink-2);
     white-space: nowrap;
     animation: float 7s ease-in-out infinite;
   }
 
-  .chip-a { top: 4%; left: -16%; }
-  .chip-b { bottom: 10%; left: -24%; color: var(--c3); animation-delay: -2.4s; }
-  .chip-c { top: 46%; right: -14%; color: var(--c2); animation-delay: -4.6s; }
+  .chip-a { top: 2%; left: -30%; }
+  .chip-b { bottom: 8%; left: -36%; animation-delay: -2.4s; }
+  .chip-c { top: 44%; right: -16%; animation-delay: -4.6s; }
 
   @keyframes float {
-    50% { transform: translateY(-10px); }
+    50% { transform: translateY(-8px); }
   }
 
-  .marquee {
-    margin-top: 90px;
-    border-block: 1px solid var(--line);
-    overflow: hidden;
-    background: rgba(11, 15, 26, 0.5);
-    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  }
-
-  .track {
-    display: flex;
-    width: max-content;
-    animation: slide 45s linear infinite;
-  }
-
-  .group {
-    display: flex;
-  }
-
-  .group span {
-    display: inline-flex;
-    align-items: center;
-    gap: 34px;
-    padding: 18px 17px;
-    font-size: 1rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  .group i {
-    width: 5px;
-    height: 5px;
-    transform: rotate(45deg);
-    background: var(--grad);
-  }
-
-  @keyframes slide {
-    to { transform: translateX(-50%); }
+  @media (max-width: 1100px) {
+    .chip-c { right: -8%; }
   }
 
   @media (max-width: 900px) {
-    .hero-grid {
-      grid-template-columns: 1fr;
+    .hero {
+      padding-top: 104px;
+    }
+    .meta {
+      grid-column: 1 / 13;
+      margin-bottom: 0;
+    }
+    .who {
+      display: none;
     }
     .avatar-wrap {
-      order: -1;
-      width: min(190px, 52vw);
+      grid-row: 2;
+      grid-column: 1 / 13;
       justify-self: start;
-      margin: 0 0 28px 24px;
+      width: min(168px, 44vw);
+      margin: 36px 0 36px 22px;
     }
-    .chip-a { left: auto; right: -58%; top: 10%; }
-    .chip-b { left: auto; right: -66%; bottom: 16%; }
+    h1 {
+      grid-row: 3;
+      grid-column: 1 / 13;
+    }
+    .side {
+      grid-row: 4;
+      grid-column: 1 / 13;
+      margin-top: 32px;
+    }
+    .facts {
+      grid-row: 5;
+      grid-template-columns: 1fr;
+      margin-top: 56px;
+    }
+    .facts div,
+    .facts div + div {
+      padding: 14px 0;
+      border-left: 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    dd {
+      margin: 0;
+      text-align: right;
+    }
+    .chip-a { left: auto; right: -70%; top: 8%; }
+    .chip-b { left: auto; right: -84%; bottom: 14%; }
     .chip-c { display: none; }
   }
 
-  @media (max-width: 720px) {
-    .hero {
-      padding-top: 100px;
-    }
-    .marquee {
-      margin-top: 60px;
-    }
-    .status {
-      font-size: 0.66rem;
-      letter-spacing: 0.03em;
+  @media (max-width: 520px) {
+    .actions .btn {
+      flex: 1 1 100%;
+      justify-content: center;
     }
   }
 </style>
