@@ -273,16 +273,34 @@ const links = [
     }
   }
 
+  /* Phones: the section links move to a second row that scrolls sideways. */
   @media (max-width: 760px) {
     .inner {
       grid-template-columns: auto 1fr;
+      grid-template-areas: 'brand tools' 'links links';
+      height: auto;
+      row-gap: 4px;
+      padding-block: 10px 6px;
     }
+    .brand { grid-area: brand; }
+    .tools { grid-area: tools; }
     nav {
+      grid-area: links;
+      margin-inline: -8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar {
       display: none;
+    }
+    ul a {
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      white-space: nowrap;
     }
   }
 
-  @media (max-width: 420px) {
+  @media (max-width: 359px) {
     .cta {
       display: none;
     }

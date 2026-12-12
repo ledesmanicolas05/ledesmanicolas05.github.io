@@ -63,7 +63,6 @@ export const profile = {
   learning: [
     { name: 'TypeScript', icon: 'siTypescript' },
     { name: 'Jest', icon: 'siJest' },
-    { name: { es: 'Inglés', en: 'English' } },
   ],
 
   text: {
@@ -72,13 +71,13 @@ export const profile = {
       availability: 'Buscando mi primer trabajo en desarrollo',
       description: 'Portfolio de Nicolás Ledesma: estudiante que hace apps web completas, de la idea al servidor.',
       // Words wrapped in *asterisks* get the accent.
-      headline: 'Hago apps completas, de *la idea al servidor*.',
+      headline: 'Hago apps completas, *de la idea al servidor*.',
       intro:
         'Soy estudiante y programo por mi cuenta. Hice un ranking de League of Legends que corre en mi propio servidor Linux y una app de finanzas para parejas en React Native.',
       facts: [
         { k: 'En producción', v: 'rankingNuzlol' },
         { k: 'En desarrollo', v: 'Caiza, app móvil' },
-        { k: 'Base', v: 'HTML, CSS, JS, Python' },
+        { k: 'Desde', v: 'Argentina' },
       ],
       projectsTitle: 'Dos apps, *una ya online*.',
       projectsNote:
@@ -111,20 +110,20 @@ export const profile = {
       role: 'Student and web developer',
       availability: 'Looking for my first developer job',
       description: 'Portfolio of Nicolás Ledesma: a student who builds complete web apps, from the idea to the server.',
-      headline: 'I build complete apps, from *idea to server*.',
+      headline: 'I build complete apps, *from idea to server*.',
       intro:
-        "I'm a student and I code on my own. I built a League of Legends ranking that runs on my own Linux server and a money app for couples in React Native.",
+        "I'm a student and I code on my own. I built a League of Legends ranking that runs on my own Linux server and a budgeting app for couples in React Native.",
       facts: [
         { k: 'Live', v: 'rankingNuzlol' },
         { k: 'In progress', v: 'Caiza, mobile app' },
-        { k: 'Core', v: 'HTML, CSS, JS, Python' },
+        { k: 'Based in', v: 'Argentina' },
       ],
       projectsTitle: 'Two apps, *one already live*.',
       projectsNote:
-        'Both started with a problem of people I know: my friends wanted their own ranking, and I wanted to sort out shared expenses as a couple.',
+        'Both started with a real problem: my friends wanted their own ranking, and I wanted a better way to split expenses as a couple.',
       aboutTitle: 'I learned to code *by shipping things*.',
       aboutLead:
-        'I started with tutorials, but what taught me most was putting projects online: a server that goes down, a slow query, a friend who finds a bug. I work with AI like with a teammate: I give it precise context, review what it suggests and keep only what I understand.',
+        'I started with tutorials, but what taught me most was putting projects online: a server that goes down, a slow query, a friend who finds a bug. I treat AI like a teammate: I give it precise context, review what it suggests and keep only what I understand.',
       aboutCols: [
         {
           title: 'What I do',
@@ -144,7 +143,7 @@ export const profile = {
       learningLabel: 'Learning',
       contactTitle: 'Got a spot *for me*?',
       contactNote:
-        "I'm looking for my first role on a development team. If you like what I do, write to me: I reply the same day.",
+        "I'm looking for my first role on a development team. If you like what I do, email me. I reply the same day.",
     },
   },
 };

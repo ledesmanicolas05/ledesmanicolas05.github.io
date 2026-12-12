@@ -64,9 +64,13 @@ const chips = [
     <p class="kicker status rise" style="--i:1">{t.availability}</p>
 
     <h1 aria-label={t.headline.replaceAll('*', '')}>
-      {words.map((x, i) => (
-        <span class="mask" aria-hidden="true">
-          <span class:list={['word', { dim: x.dim }]} style={`--i:${i + 2}`}>{x.w}{x.tail}</span>
+      {[words.filter((x) => !x.dim), words.filter((x) => x.dim)].map((line, l) => (
+        <span class:list={['line', { dim: l === 1 }]}>
+          {line.map((x) => (
+            <span class="mask" aria-hidden="true">
+              <span class="word" style={`--i:${words.indexOf(x) + 2}`}>{x.w}{x.tail}</span>
+            </span>
+          ))}
         </span>
       ))}
     </h1>
@@ -152,7 +156,7 @@ const chips = [
     min-height: 100svh;
     display: flex;
     align-items: center;
-    padding: 104px 0 56px;
+    padding: 88px 0 40px;
   }
 
   .center {
@@ -163,16 +167,17 @@ const chips = [
   }
 
   .status {
-    margin: 30px 0 22px;
+    margin: 24px 0 18px;
   }
 
   h1 {
-    max-width: 15ch;
+    max-width: 100%;
     margin: 0;
-    font-size: clamp(2.6rem, 7.4vw, 5.6rem);
-    font-weight: 700;
+    font-size: clamp(2.6rem, 6.6vw, 5.2rem);
+    font-weight: 800;
     line-height: 1;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.055em;
+    text-wrap: balance;
   }
 
   .mask {
@@ -191,13 +196,18 @@ const chips = [
     display: inline-block;
   }
 
-  .word.dim {
+  /* The dimmed clause always starts its own line, so the colour never changes mid-line. */
+  .line {
+    display: block;
+  }
+
+  .line.dim {
     color: var(--muted);
   }
 
   .intro {
-    max-width: 54ch;
-    margin: 26px 0 32px;
+    max-width: 52ch;
+    margin: 20px 0 26px;
     color: var(--muted);
     font-size: 1.1rem;
   }
@@ -214,7 +224,7 @@ const chips = [
     flex-wrap: wrap;
     justify-content: center;
     gap: 10px;
-    margin: 48px 0 0;
+    margin: 32px 0 0;
   }
 
   .facts div {
@@ -413,6 +423,12 @@ const chips = [
 
   @keyframes float {
     50% { transform: translateY(-7px); }
+  }
+
+  @media (max-width: 760px) {
+    .hero {
+      padding-top: 128px;
+    }
   }
 
   @media (max-width: 520px) {

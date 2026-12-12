@@ -45,14 +45,14 @@
         vec3 col;
         if (light > 0.5) {
           // Day: pale blue silk with a white sheen on the light ground.
-          col = mix(bg, mix(accent, vec3(1.0), 0.45), silk * 0.55);
-          col = mix(col, vec3(1.0), sheen * 0.6);
+          col = mix(bg, mix(accent, vec3(1.0), 0.25), silk * 0.75);
+          col = mix(col, vec3(1.0), sheen * 0.8);
         } else {
           col = mix(bg, accent * 0.45, silk * 0.9);
           col += mix(accent, vec3(1.0), 0.35) * sheen * 0.55;
         }
 
-        // Strongest at the top right, fading toward the bottom so text stays readable.
+        // Strongest at the top right (uv.x grows to the right), fading toward the bottom so text stays readable.
         float fade = smoothstep(0.02, 0.75, uv.y) * (0.65 + 0.35 * uv.x);
         col = mix(bg, col, fade);
         gl_FragColor = vec4(col, 1.0);

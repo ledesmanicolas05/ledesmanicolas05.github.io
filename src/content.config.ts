@@ -24,7 +24,9 @@ const projects = defineCollection({
       gallery: z.array(z.object({ src: image(), alt: z.string(), altEn: z.string().optional() })).default([]),
       tech: z.array(z.string()),
       highlights: z.array(z.string()).default([]),
-      links: z
+      // Text for the fake address bar of the browser mockup (default: the live URL's host).
+    displayUrl: z.string().optional(),
+    links: z
         .object({
           live: z.string().url().optional(),
           repo: z.string().url().optional(),

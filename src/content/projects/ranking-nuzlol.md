@@ -1,5 +1,6 @@
 ---
 title: rankingNuzlol
+displayUrl: rankingnuzlol
 summary: >-
   Plataforma web para un grupo de amigos que juega League of Legends. Lleva un
   ranking con datos reales de la API de Riot y propone desafíos propios: un

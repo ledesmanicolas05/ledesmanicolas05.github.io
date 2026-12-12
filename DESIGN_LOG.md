@@ -46,3 +46,17 @@ El usuario descartó la bitácora sobria y pidió algo como 21st.dev: fondo que 
 - **Verificado:** 1440×900 y 375×812, oscuro y claro, ES y EN; sin errores de consola; scrollWidth 375 en móvil.
 
 Crítica: pendiente de la opinión del usuario sobre la dirección.
+
+## Ronda 3 — Pulido (usuario aprobó la dirección 21st.dev)
+
+Crítico (Agente 3, navegador real, 1440 y 375, claro/oscuro, ES/EN): 7 / 7 / 8 / 6. Correcciones aplicadas:
+
+- Navegación en celular: segunda fila de secciones con scroll lateral; el botón de contacto queda visible hasta 360px.
+- Hero entra justo en 900px (antes 955); la frase atenuada va siempre en su propia línea, así el cambio de color nunca cae a mitad de renglón; títulos en peso 800.
+- Barra del navegador simulado: `displayUrl` en vez del host con IP.
+- Panel de capturas centrado en la tarjeta (sin hueco muerto); fantasmas del swap con bordes redondeados; sombras por tema (`--shadow-float`, `--shadow-lift`).
+- Seda del modo día más presente; tarjeta "Aprendiendo" visible; se quitó la ficha "In" sin ícono.
+- Textos en inglés reescritos para que no suenen traducidos; dato "Base" (repetía el stack) → "Desde: Argentina"; la línea de relleno "Próximo proyecto" → "Ahora mismo: aprendiendo TypeScript con Caiza".
+- Secciones con menos aire (`clamp(72px, 9vw, 128px)`), `text-wrap: pretty` en párrafos.
+- Celular: dos teléfonos grandes en Caiza en vez de tres chiquitos.
+- No aplicado a propósito: aparición al hacer scroll en tarjetas (la guía de diseño la desaconseja; el movimiento queda en hover, hero y swap).

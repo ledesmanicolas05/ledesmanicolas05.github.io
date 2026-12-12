@@ -18,7 +18,7 @@ const projects = (await getCollection('projects')).sort(
 );
 ---
 
-<section id="proyectos" class="section">
+<section id="proyectos" class="section projects">
   <div class="wrap">
     <Heading kicker={u.nav.projects} title={t.projectsTitle} note={t.projectsNote} />
 
@@ -36,6 +36,10 @@ const projects = (await getCollection('projects')).sort(
 </section>
 
 <style>
+  .projects {
+    padding-top: clamp(48px, 6vw, 88px);
+  }
+
   .list {
     display: grid;
     gap: 24px;
