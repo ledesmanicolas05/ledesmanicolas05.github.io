@@ -15,12 +15,16 @@ coverAlt: Perfil de un jugador en rankingNuzlol, con su rango en SoloQ y Flex y 
 gallery:
   - src: ../../assets/projects/ranking-nuzlol/ranking.png
     alt: Tabla del ranking Nuzlol con el equipo, la línea y el estado de cada jugador
+    altEn: The Nuzlol ranking table with each player's team, lane and status
   - src: ../../assets/projects/ranking-nuzlol/history.png
     alt: Desafío en curso con el equipo de campeones y las partidas del jugador
+    altEn: A challenge in progress with the champion pool and the player's matches
   - src: ../../assets/projects/ranking-nuzlol/retoq.png
     alt: Lobby del Reto-Q con los jugadores esperando para empezar
+    altEn: The Reto-Q lobby with players waiting to start
   - src: ../../assets/projects/ranking-nuzlol/profile-2.png
     alt: Perfil de otro jugador con su rango en SoloQ y Flex
+    altEn: Another player's profile with their SoloQ and Flex rank
 tech: [Python, Flask, PostgreSQL, SQLAlchemy, JavaScript, HTML, CSS, Riot API, Linux, Caddy]
 highlights:
   - Sincroniza partidas y rangos desde la API de Riot con un worker en segundo plano.
@@ -30,5 +34,17 @@ highlights:
 links:
   live: https://204-216-140-124.sslip.io
   repo: https://github.com/ledesmanicolas05/rankingNuzlol
+en:
+  summary: >-
+    A web platform for a group of friends who play League of Legends. It keeps a
+    ranking with live data from the Riot API and runs its own challenges: a
+    Nuzlocke in Flex, the Reto-Q in SoloQ and a cosmetics shop paid with points
+    earned by playing.
+  coverAlt: A player's profile on rankingNuzlol, with their SoloQ and Flex rank and challenge team
+  highlights:
+    - Syncs matches and ranks from the Riot API with a background worker.
+    - Nuzlocke challenge with a lane roulette, champion picker and elimination rules.
+    - Reto-Q only starts once every player confirms they are ready.
+    - Deployed on my own Linux server, with automatic HTTPS and a cloud database.
 accent: '#c8aa6e'
 ---

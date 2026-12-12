@@ -1,6 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import ProjectCard from './ProjectCard.astro';
+import Heading from './Heading.astro';
+import { profile, copy } from '../data/profile';
+import { ui, getLang } from '../i18n';
+
+const lang = getLang(Astro.currentLocale);
+const t = copy(lang);
+const u = ui[lang];
 
 // Featured first, then by "order", then newest year.
 const projects = (await getCollection('projects')).sort(
@@ -13,13 +20,7 @@ const projects = (await getCollection('projects')).sort(
 
 <section id="proyectos" class="section">
   <div class="wrap">
-    <div class="intro">
-      <p class="label"><b>01</b> Proyectos</p>
-      <h2 class="display">Dos apps, <em>una ya online</em>.</h2>
-      <p class="note">
-        Las dos nacieron de un problema de gente que conozco: mis amigos querían un ranking propio y yo quería ordenar los gastos en pareja.
-      </p>
-    </div>
+    <Heading kicker={u.nav.projects} title={t.projectsTitle} note={t.projectsNote} />
 
     <div class="list">
       {projects.map((project, i) => <ProjectCard project={project} index={i} />)}
@@ -27,63 +28,31 @@ const projects = (await getCollection('projects')).sort(
 
     {projects.length < 3 && (
       <p class="next">
-        <span>Próximo proyecto en camino.</span>
-        <a href="https://github.com/ledesmanicolas05" class="link" target="_blank" rel="noopener">Mirá lo que estoy subiendo a GitHub</a>
+        <span>{u.next}</span>
+        <a href={profile.contact.github} class="link" target="_blank" rel="noopener">{u.nextLink} →</a>
       </p>
     )}
   </div>
 </section>
 
 <style>
-  .intro {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 24px;
-    row-gap: 28px;
-    margin-bottom: clamp(64px, 8vw, 112px);
-  }
-
-  .label {
-    grid-column: 1 / 13;
-  }
-
-  .display {
-    grid-column: 1 / 9;
-  }
-
-  .note {
-    grid-column: 9 / 13;
-    align-self: end;
-    margin: 0;
-    color: var(--ink-2);
-  }
-
   .list {
     display: grid;
-    gap: clamp(96px, 11vw, 144px);
+    gap: 24px;
   }
 
   .next {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px 24px;
-    margin: 56px 0 0;
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
-    font-family: var(--mono);
-    font-size: 0.8rem;
+    justify-content: center;
+    gap: 8px 16px;
+    margin: 40px 0 0;
+    font-size: 0.92rem;
     color: var(--muted);
   }
 
   .next a {
-    color: var(--ink);
-  }
-
-  @media (max-width: 900px) {
-    .display,
-    .note {
-      grid-column: 1 / 13;
-    }
+    color: var(--text);
+    font-weight: 500;
   }
 </style>

@@ -1,0 +1,179 @@
+---
+// Animated "silk" background: bands of the accent colour that fold and flow
+// slowly behind the hero. One WebGL canvas at reduced resolution; it pauses when
+// off screen or in a hidden tab, draws a single still frame under reduced motion,
+// and falls back to a CSS glow when WebGL is not available.
+---
+
+<div class="silk" aria-hidden="true">
+  <canvas></canvas>
+</div>
+
+<script>
+  const wrap = document.querySelector<HTMLElement>('.silk')!;
+  const canvas = wrap.querySelector('canvas')!;
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+
+  if (!gl) {
+    wrap.classList.add('fallback');
+  } else {
+    const vert = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+    const frag = `
+      precision highp float;
+      uniform vec2 res;
+      uniform float time;
+      uniform vec3 bg;
+      uniform vec3 accent;
+      uniform float light;
+
+      void main() {
+        vec2 uv = gl_FragCoord.xy / res;
+        vec2 p = (gl_FragCoord.xy - 0.5 * res) / res.y;
+        float t = time * 0.06;
+
+        // Domain warp: fold the plane a few times so straight bands become silk.
+        for (int i = 1; i < 6; i++) {
+          float f = float(i);
+          p.x += 0.42 / f * sin(f * 1.9 * p.y + t * 1.4 + 0.7 * f);
+          p.y += 0.30 / f * cos(f * 1.5 * p.x - t * 1.1 + 1.3 * f);
+        }
+
+        float band = 0.5 + 0.5 * sin(p.x * 2.2 - p.y * 1.3 + t * 1.6);
+        float silk = pow(band, 4.0);
+        float sheen = pow(0.5 + 0.5 * sin(p.x * 6.0 + p.y * 2.0 + t * 2.4), 10.0) * silk;
+
+        vec3 col;
+        if (light > 0.5) {
+          // Day: pale blue silk with a white sheen on the light ground.
+          col = mix(bg, mix(accent, vec3(1.0), 0.45), silk * 0.55);
+          col = mix(col, vec3(1.0), sheen * 0.6);
+        } else {
+          col = mix(bg, accent * 0.45, silk * 0.9);
+          col += mix(accent, vec3(1.0), 0.35) * sheen * 0.55;
+        }
+
+        // Strongest at the top right, fading toward the bottom so text stays readable.
+        float fade = smoothstep(0.02, 0.75, uv.y) * (0.65 + 0.35 * uv.x);
+        col = mix(bg, col, fade);
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+
+    const compile = (type: number, src: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    };
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vert));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, frag));
+    gl.linkProgram(prog);
+
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      wrap.classList.add('fallback');
+    } else {
+      gl.useProgram(prog);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'p');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+      const u = (n: string) => gl.getUniformLocation(prog, n);
+      const uRes = u('res'), uTime = u('time'), uBg = u('bg'), uAccent = u('accent'), uLight = u('light');
+
+      // Read the theme colours from CSS so the silk follows day / night mode.
+      const rgb = (v: string) => {
+        const probe = document.createElement('span');
+        probe.style.color = v;
+        document.body.append(probe);
+        const m = getComputedStyle(probe).color.match(/[\d.]+/g)!.map(Number);
+        probe.remove();
+        return [m[0] / 255, m[1] / 255, m[2] / 255];
+      };
+      const colours = () => {
+        const cs = getComputedStyle(document.documentElement);
+        gl.uniform3fv(uBg, rgb(cs.getPropertyValue('--bg').trim()));
+        gl.uniform3fv(uAccent, rgb(cs.getPropertyValue('--accent').trim()));
+        gl.uniform1f(uLight, document.documentElement.dataset.theme === 'light' ? 1 : 0);
+      };
+
+      // Half resolution: the silk is soft, so nobody sees the difference, and it is 4x cheaper.
+      const size = () => {
+        const scale = Math.min(devicePixelRatio, 1.5) * 0.5;
+        canvas.width = Math.max(1, Math.round(wrap.clientWidth * scale));
+        canvas.height = Math.max(1, Math.round(wrap.clientHeight * scale));
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+      };
+
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      const start = performance.now() - 20000;
+      let visible = true;
+      let frame = 0;
+
+      const draw = (now: number) => {
+        gl.uniform1f(uTime, (now - start) / 1000);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      const loop = (now: number) => {
+        draw(now);
+        frame = visible && !document.hidden && !calm.matches ? requestAnimationFrame(loop) : 0;
+      };
+      const run = () => {
+        if (!frame) frame = requestAnimationFrame(loop);
+      };
+
+      size();
+      colours();
+      draw(performance.now());
+      wrap.classList.add('ready');
+      run();
+
+      new ResizeObserver(() => {
+        size();
+        draw(performance.now());
+      }).observe(wrap);
+      new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (visible) run();
+      }).observe(wrap);
+      document.addEventListener('visibilitychange', run);
+      calm.addEventListener('change', run);
+      addEventListener('themechange', () => {
+        colours();
+        draw(performance.now());
+      });
+    }
+  }
+</script>
+
+<style>
+  .silk {
+    position: absolute;
+    inset: 0 0 -10% 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transition: opacity 1200ms var(--ease);
+  }
+
+  .ready canvas {
+    opacity: 1;
+  }
+
+  /* No WebGL: a still glow in the accent colour. */
+  .fallback {
+    background: radial-gradient(ellipse 70% 55% at 75% 10%, var(--accent-soft), transparent 70%);
+  }
+</style>

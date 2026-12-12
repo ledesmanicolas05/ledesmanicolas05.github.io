@@ -1,47 +1,59 @@
 ---
 import '../styles/global.css';
-import { profile } from '../data/profile';
-import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
-import serifItalic from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
-import sans from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { profile, copy } from '../data/profile';
+import { ui, getLang } from '../i18n';
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
-interface Props {
-  title?: string;
-  description?: string;
-}
-
-const {
-  title = `${profile.name} · ${profile.role}`,
-  description = `Portfolio de ${profile.name}: estudiante que hace apps web completas, de la idea al servidor.`,
-} = Astro.props;
+const lang = getLang(Astro.currentLocale);
+const t = copy(lang);
+const title = `${profile.name} · ${t.role}`;
+const description = t.description;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const alternates = (['es', 'en'] as const).map((l) => ({
+  lang: l,
+  href: new URL(getRelativeLocaleUrl(l, ''), Astro.site).href,
+}));
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={lang} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {[serif, serifItalic, sans].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#0e0e0d" />
+    <meta name="theme-color" content="#09090b" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_AR'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={profile.avatar} />
     <meta name="twitter:card" content="summary" />
+    <!-- Theme before first paint: saved choice, else the system's. -->
+    <script is:inline>
+      (() => {
+        let theme = null;
+        try { theme = localStorage.getItem('theme'); } catch {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#fafafa' : '#09090b';
+      })();
+    </script>
   </head>
   <body>
-    <a href="#contenido" class="skip">Saltar al contenido</a>
+    <a href="#contenido" class="skip">{ui[lang].skip}</a>
     <slot />
     <script>
-      const root = document.documentElement;
-
       // .is-scrolled switches the nav from "part of the background" to the sticky bar.
+      const root = document.documentElement;
       let ticking = false;
       const onScroll = () => {
         root.classList.toggle('is-scrolled', scrollY > 24);
@@ -57,7 +69,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         },
         { passive: true },
       );
-      addEventListener('resize', onScroll);
       onScroll();
     </script>
   </body>

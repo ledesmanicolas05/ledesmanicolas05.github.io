@@ -1,40 +1,59 @@
-@import '@fontsource/instrument-serif/latin-400.css';
-@import '@fontsource/instrument-serif/latin-400-italic.css';
-@import '@fontsource-variable/inter-tight';
+@import '@fontsource-variable/inter';
 @import '@fontsource/jetbrains-mono/400.css';
 
 /*
-  Art direction: a night logbook. Flat charcoal, bone-coloured ink, one amber
-  accent used sparingly. Serif for voice, grotesk for reading, mono for facts.
-  No gradients, no glows: hierarchy comes from type size and hairlines.
+  Night and day themes, set on <html data-theme> before first paint (Layout.astro).
+  Zinc neutrals, one electric-blue accent, Inter set heavy and tight for headings.
 */
-:root {
-  --bg: #0e0e0d;
-  --panel: #161614;
-  --panel-2: #1d1d1a;
-  --ink: #ece7dc;
-  --ink-2: #c4beb2;
-  --muted: #8f897e;
-  --line: rgba(236, 231, 220, 0.1);
-  --line-strong: rgba(236, 231, 220, 0.2);
-  --accent: #e8a33d;
-  --accent-ink: #1a1306;
-
-  --serif: 'Instrument Serif', 'Times New Roman', serif;
-  --sans: 'Inter Tight Variable', system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, monospace;
-
-  --wrap: 1240px;
-  --gutter: clamp(20px, 4vw, 48px);
-  --radius: 4px;
-
-  /* Motion: a quick, decisive ease-out for UI, a softer one for entrances. */
-  --ease: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --fast: 160ms;
-  --base: 240ms;
-
+:root,
+[data-theme='dark'] {
+  --bg: #09090b;
+  --surface: #111113;
+  --surface-2: #18181b;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --text: #fafafa;
+  --text-2: #d4d4d8;
+  --muted: #a1a1aa;
+  --accent: #3b63ff;
+  --accent-hover: #5279ff;
+  --accent-soft: rgba(59, 99, 255, 0.16);
+  --on-accent: #ffffff;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -30px rgba(0, 0, 0, 0.9);
   color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --line: rgba(9, 9, 11, 0.08);
+  --line-strong: rgba(9, 9, 11, 0.16);
+  --text: #09090b;
+  --text-2: #27272a;
+  --muted: #52525b;
+  --accent: #1f4bff;
+  --accent-hover: #3a60ff;
+  --accent-soft: rgba(31, 75, 255, 0.1);
+  --on-accent: #ffffff;
+  --shadow: 0 1px 2px rgba(9, 9, 11, 0.04), 0 24px 60px -32px rgba(9, 9, 11, 0.25);
+  color-scheme: light;
+}
+
+:root {
+  --sans: 'Inter Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --wrap: 1200px;
+  --gutter: clamp(20px, 4vw, 40px);
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+
+  /* Motion: a decisive ease-out for UI, a smooth in-out for larger moves. */
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --fast: 150ms;
+  --base: 250ms;
 }
 
 *,
@@ -53,13 +72,12 @@ html {
 body {
   margin: 0;
   background: var(--bg);
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--sans);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.6;
-  font-feature-settings: 'ss01', 'cv11';
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
 img {
@@ -79,12 +97,20 @@ button {
 
 ::selection {
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--on-accent);
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Theme switch: the new theme grows as a circle from the toggle (Nav.astro). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 .skip {
@@ -93,8 +119,9 @@ button {
   left: 12px;
   z-index: 100;
   padding: 10px 16px;
+  border-radius: var(--r-sm);
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--on-accent);
   font-weight: 600;
   transform: translateY(-160%);
 }
@@ -110,94 +137,105 @@ button {
 
 .section {
   position: relative;
-  padding-block: clamp(96px, 13vw, 168px);
-  border-top: 1px solid var(--line);
+  padding-block: clamp(96px, 12vw, 160px);
 }
 
-/* Section label: index number + name, set in mono like a logbook entry. */
-.label {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+/* Small pill above section titles. */
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--muted);
 }
 
-.label b {
-  font-weight: 400;
-  color: var(--ink-2);
+.kicker::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
-.display {
+.title {
   margin: 0;
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(2.6rem, 6.2vw, 5.6rem);
-  line-height: 0.98;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.3rem, 5.2vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
-.display em,
-.serif-em {
-  font-style: italic;
-  color: var(--ink-2);
+/* Second half of a heading, dimmed (the 21st.dev two-tone heading). */
+.title .dim,
+.dim {
+  color: var(--muted);
 }
 
-/* Text link with an underline that draws in from the left. */
+.note {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
 .link {
   background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 1px;
-  transition: background-size var(--base) var(--ease), color var(--fast);
+  transition: background-size var(--base) var(--ease);
 }
 
 .link:hover {
   background-size: 100% 1px;
 }
 
-/* Buttons: square-ish, hairline. They lift on hover and press on click. */
+/* Buttons: they lift a pixel on hover and press on click. */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 20px;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: transparent;
-  font-size: 0.95rem;
-  font-weight: 500;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: 0.94rem;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   transition:
     transform var(--fast) var(--ease),
     background-color var(--base) var(--ease),
     border-color var(--base) var(--ease),
-    color var(--base) var(--ease);
+    box-shadow var(--base) var(--ease);
 }
 
 .btn:hover {
-  border-color: var(--ink);
+  border-color: var(--muted);
   transform: translateY(-1px);
 }
 
 .btn:active {
-  transform: translateY(0) scale(0.97);
+  transform: scale(0.97);
 }
 
-.btn-solid {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-}
-
-.btn-solid:hover {
+.btn-primary {
+  border-color: transparent;
   background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  color: var(--on-accent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 8px 24px -10px var(--accent);
+}
+
+.btn-primary:hover {
+  border-color: transparent;
+  background: var(--accent-hover);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 12px 30px -10px var(--accent);
 }
 
 .btn svg {
@@ -206,14 +244,16 @@ button {
   transition: transform var(--base) var(--ease);
 }
 
-.btn:hover svg:last-child {
+.btn:hover svg:last-child:not(:first-child) {
   transform: translate(2px, -2px);
 }
 
-.tag {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  color: var(--muted);
+/* Bordered surface used by every card on the site. */
+.panel {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 @media (hover: none) {
@@ -233,11 +273,5 @@ button {
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-@media (max-width: 720px) {
-  body {
-    font-size: 16px;
   }
 }

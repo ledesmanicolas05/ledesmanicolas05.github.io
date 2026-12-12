@@ -1,23 +1,20 @@
 ---
-import { profile } from '../data/profile';
+import { profile, copy, accentParts } from '../data/profile';
+import { ui, getLang } from '../i18n';
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
+import Silk from './Silk.astro';
 
-// Split the headline into words; "*word*" is set in italic. Each word rises
-// out of its own mask with a small stagger.
-const words = profile.hero.headline
-  .split(/(\*[^*]+\*)/)
-  .filter(Boolean)
-  .flatMap((chunk) => {
-    const accent = chunk.startsWith('*');
-    const text = accent ? chunk.slice(1, -1) : chunk;
-    return text
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((w) => ({ w, accent, tail: '' }));
-  })
+const lang = getLang(Astro.currentLocale);
+const t = copy(lang);
+const u = ui[lang];
+
+// Headline words; the starred part is dimmed (two-tone heading). Each word
+// rises out of its own mask with a small stagger.
+const words = accentParts(t.headline)
+  .flatMap((part) => part.text.split(/\s+/).filter(Boolean).map((w) => ({ w, dim: part.accent, tail: '' })))
   // Glue standalone punctuation (". , ! ?") to the previous word.
-  .reduce<{ w: string; accent: boolean; tail: string }[]>((acc, x) => {
+  .reduce<{ w: string; dim: boolean; tail: string }[]>((acc, x) => {
     if (/^[.,!?;:]+$/.test(x.w) && acc.length) acc[acc.length - 1].tail += x.w;
     else acc.push(x);
     return acc;
@@ -29,46 +26,32 @@ const chips = [
   ['git commit', 'flask run', 'idea++', 'expo start', 'fix(bug)'],
   ['{ js }', '() => {}', '.css { }', 'SELECT *', 'await fetch()'],
 ];
-const status = [profile.availability, profile.location].filter(Boolean).join(' Â· ');
 ---
 
 <section id="inicio" class="hero">
-  <div class="wrap hero-grid">
-    <p class="meta rise" style="--i:0">
-      <span class="dot" aria-hidden="true"></span>{status}
-    </p>
-    <p class="meta who rise" style="--i:0">Portfolio Â· {new Date().getFullYear()}</p>
-
-    <h1 aria-label={profile.hero.headline.replaceAll('*', '')}>
-      {words.map((x, i) => (
-        <span class="mask" aria-hidden="true">
-          <span class="word" style={`--i:${i + 1}`}>{x.accent ? <em>{x.w}</em> : x.w}{x.tail}</span>
-        </span>
-      ))}
-    </h1>
-
-    <div class="side">
-      <p class="intro rise" style={`--i:${words.length + 1}`}>{profile.hero.intro}</p>
-      <div class="actions rise" style={`--i:${words.length + 2}`}>
-        <a href="#proyectos" class="btn btn-solid">Ver proyectos <Icon name="arrow" /></a>
-        <a href={profile.contact.github} class="btn" target="_blank" rel="noopener"><Icon name="github" /> GitHub</a>
-      </div>
-    </div>
-
-    <div class="avatar-wrap rise" style="--i:3">
+  <Silk />
+  <div class="wrap center">
+    <div class="avatar-wrap rise" style="--i:0">
       <div class="orbit" aria-hidden="true"></div>
       <!-- Coin: click / tap flips between the GitHub avatar and the photo. -->
-      <button type="button" class="coin" aria-pressed="false" aria-label="Girar la moneda para ver mi foto">
+      <button
+        type="button"
+        class="coin"
+        aria-pressed="false"
+        aria-label={u.coinToPhoto}
+        data-to-photo={u.coinToPhoto}
+        data-to-avatar={u.coinToAvatar}
+      >
         <span class="tilt">
           <span class="inner">
             <span class="edge" aria-hidden="true"></span>
             <span class="edge e2" aria-hidden="true"></span>
             <span class="edge e3" aria-hidden="true"></span>
             <span class="face front">
-              <img src={profile.avatar} alt={`Avatar de GitHub de ${profile.name}`} width="320" height="320" />
+              <img src={profile.avatar} alt={u.avatarAlt} width="320" height="320" />
             </span>
             <span class="face back">
-              <Image src={profile.photo} alt={`Foto de ${profile.name}`} widths={[320, 640]} sizes="330px" loading="eager" />
+              <Image src={profile.photo} alt={u.photoAlt} widths={[240, 480]} sizes="160px" loading="eager" />
             </span>
           </span>
         </span>
@@ -78,8 +61,25 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
       ))}
     </div>
 
-    <dl class="facts rise" style={`--i:${words.length + 3}`}>
-      {profile.hero.facts.map((f) => (
+    <p class="kicker status rise" style="--i:1">{t.availability}</p>
+
+    <h1 aria-label={t.headline.replaceAll('*', '')}>
+      {words.map((x, i) => (
+        <span class="mask" aria-hidden="true">
+          <span class:list={['word', { dim: x.dim }]} style={`--i:${i + 2}`}>{x.w}{x.tail}</span>
+        </span>
+      ))}
+    </h1>
+
+    <p class="intro rise" style={`--i:${words.length + 2}`}>{t.intro}</p>
+
+    <div class="actions rise" style={`--i:${words.length + 3}`}>
+      <a href="#proyectos" class="btn btn-primary">{u.seeProjects} <Icon name="arrow" /></a>
+      <a href={profile.contact.github} class="btn" target="_blank" rel="noopener"><Icon name="github" /> GitHub</a>
+    </div>
+
+    <dl class="facts rise" style={`--i:${words.length + 4}`}>
+      {t.facts.map((f) => (
         <div>
           <dt>{f.k}</dt>
           <dd>{f.v}</dd>
@@ -132,7 +132,7 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
     coin?.addEventListener('click', () => {
       const flipped = coin.getAttribute('aria-pressed') !== 'true';
       coin.setAttribute('aria-pressed', String(flipped));
-      coin.setAttribute('aria-label', flipped ? 'Girar la moneda para ver mi avatar' : 'Girar la moneda para ver mi foto');
+      coin.setAttribute('aria-label', flipped ? coin.dataset.toAvatar! : coin.dataset.toPhoto!);
       coin.classList.add('touched');
       // Restart the "toss" bounce on every click.
       coin.classList.remove('tossing');
@@ -143,108 +143,110 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
       chips.forEach((chip) => knock(chip, c.left + c.width / 2, c.top + c.height / 2));
     });
   </script>
-
 </section>
 
 <style>
   .hero {
+    position: relative;
+    isolation: isolate;
     min-height: 100svh;
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 112px 0 32px;
-  }
-
-  /* Asymmetric 12-column grid: headline wide on the left, coin low on the right. */
-  .hero-grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 24px;
-    align-items: end;
-  }
-
-  .meta {
-    grid-row: 1;
-    grid-column: 1 / 7;
-    display: flex;
     align-items: center;
-    gap: 10px;
-    margin: 0 0 32px;
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
+    padding: 104px 0 56px;
   }
 
-  .who {
-    grid-column: 7 / 13;
-    justify-content: flex-end;
+  .center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
 
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
+  .status {
+    margin: 30px 0 22px;
   }
 
   h1 {
-    grid-row: 2;
-    grid-column: 1 / 10;
+    max-width: 15ch;
     margin: 0;
-    font-family: var(--serif);
-    font-weight: 400;
-    font-size: clamp(3rem, 7.6vw, 7.4rem);
-    line-height: 0.92;
-    letter-spacing: -0.025em;
-  }
-
-  h1 em {
-    font-style: italic;
-    color: var(--accent);
+    font-size: clamp(2.6rem, 7.4vw, 5.6rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.05em;
   }
 
   .mask {
     display: inline-block;
     overflow: hidden;
     vertical-align: top;
-    padding: 0 0.04em 0.1em 0;
-    margin-right: 0.2em;
+    padding: 0 0.02em 0.08em;
+    margin-right: 0.22em;
+  }
+
+  .mask:last-child {
+    margin-right: 0;
   }
 
   .word {
     display: inline-block;
   }
 
-  .side {
-    grid-row: 3;
-    grid-column: 1 / 7;
-    margin-top: 40px;
+  .word.dim {
+    color: var(--muted);
   }
 
   .intro {
-    max-width: 52ch;
-    margin: 0 0 32px;
-    color: var(--ink-2);
-    font-size: 1.08rem;
+    max-width: 54ch;
+    margin: 26px 0 32px;
+    color: var(--muted);
+    font-size: 1.1rem;
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 48px 0 0;
+  }
+
+  .facts div {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 7px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    backdrop-filter: blur(8px);
+    font-size: 0.85rem;
+  }
+
+  dt {
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
   }
 
   /* Entrance, once on load: words rise out of their masks, the rest fades up. */
   .word {
-    animation: rise 600ms var(--ease) both;
-    animation-delay: calc(var(--i) * 30ms + 60ms);
+    animation: rise 700ms var(--ease) both;
+    animation-delay: calc(var(--i) * 35ms + 80ms);
   }
 
   .rise {
-    animation: rise-soft 500ms var(--ease) both;
-    animation-delay: calc(var(--i) * 30ms + 100ms);
+    animation: rise-soft 600ms var(--ease) both;
+    animation-delay: calc(var(--i) * 35ms + 60ms);
   }
 
   @keyframes rise {
@@ -254,48 +256,13 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
   @keyframes rise-soft {
     from {
       opacity: 0.01;
-      transform: translateY(10px);
+      transform: translateY(12px);
     }
   }
 
-  .facts {
-    grid-row: 4;
-    grid-column: 1 / 13;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: 56px 0 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .facts div {
-    padding: 18px 24px 0 0;
-  }
-
-  .facts div + div {
-    padding-left: 24px;
-    border-left: 1px solid var(--line);
-  }
-
-  dt {
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  dd {
-    margin: 4px 0 0;
-    font-size: 1rem;
-  }
-
   .avatar-wrap {
-    grid-row: 2 / 4;
-    grid-column: 10 / 13;
-    align-self: end;
-    justify-self: end;
     position: relative;
-    width: min(300px, 100%);
+    width: 148px;
     aspect-ratio: 1;
   }
 
@@ -308,12 +275,12 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
     border-radius: 50%;
     background: none;
     cursor: pointer;
-    perspective: 900px;
+    perspective: 700px;
     z-index: 1;
   }
 
   .coin:focus-visible {
-    outline-offset: 10px;
+    outline-offset: 8px;
     border-radius: 50%;
   }
 
@@ -338,7 +305,7 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
 
   .coin:hover .tilt {
     animation: none;
-    transform: rotateY(-16deg) rotateX(5deg);
+    transform: rotateY(-18deg) rotateX(6deg);
   }
 
   @keyframes wobble {
@@ -362,15 +329,16 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
   }
 
   @keyframes toss {
-    45% { transform: translateY(-16px) scale(1.04); }
+    45% { transform: translateY(-14px) scale(1.05); }
   }
 
   .face {
     overflow: hidden;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    border: 5px solid #8a5a1f;
-    background: var(--panel);
+    border: 4px solid var(--surface-2);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line-strong);
     transform: translateZ(3px);
   }
 
@@ -384,26 +352,26 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
     object-fit: cover;
   }
 
-  /* Coin thickness: stacked bronze rims between both faces. */
+  /* Coin thickness: stacked rims between both faces. */
   .edge {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: #8a5a1f;
+    background: var(--accent);
     transform: translateZ(1.5px);
   }
 
   .e2 { transform: translateZ(0); }
   .e3 { transform: translateZ(-1.5px); }
 
-  /* Hairline orbit with a single amber point. */
+  /* Hairline orbit with a point running on it. */
   .orbit {
     position: absolute;
-    inset: -22px;
+    inset: -16px;
     pointer-events: none;
     border-radius: 50%;
     border: 1px solid var(--line-strong);
-    animation: spin 30s linear infinite;
+    animation: spin 18s linear infinite;
   }
 
   .orbit::after {
@@ -414,7 +382,8 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: var(--ink-2);
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
   }
 
   @keyframes spin {
@@ -425,83 +394,39 @@ const status = [profile.availability, profile.location].filter(Boolean).join(' Â
     position: absolute;
     z-index: 2;
     pointer-events: none;
-    padding: 6px 10px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: var(--panel);
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    backdrop-filter: blur(8px);
     font-family: var(--mono);
     font-size: 0.75rem;
-    color: var(--ink-2);
+    color: var(--text-2);
     white-space: nowrap;
+    box-shadow: var(--shadow);
     animation: float 7s ease-in-out infinite;
   }
 
-  .chip-a { top: 2%; left: -30%; }
-  .chip-b { bottom: 8%; left: -36%; animation-delay: -2.4s; }
-  .chip-c { top: 44%; right: -16%; animation-delay: -4.6s; }
+  .chip-a { top: -4%; left: -92%; }
+  .chip-b { bottom: 2%; left: -104%; animation-delay: -2.4s; }
+  .chip-c { top: 34%; right: -96%; color: var(--accent); animation-delay: -4.6s; }
 
   @keyframes float {
-    50% { transform: translateY(-8px); }
-  }
-
-  @media (max-width: 1100px) {
-    .chip-c { right: -8%; }
-  }
-
-  @media (max-width: 900px) {
-    .hero {
-      padding-top: 104px;
-    }
-    .meta {
-      grid-column: 1 / 13;
-      margin-bottom: 0;
-    }
-    .who {
-      display: none;
-    }
-    .avatar-wrap {
-      grid-row: 2;
-      grid-column: 1 / 13;
-      justify-self: start;
-      width: min(168px, 44vw);
-      margin: 36px 0 36px 22px;
-    }
-    h1 {
-      grid-row: 3;
-      grid-column: 1 / 13;
-    }
-    .side {
-      grid-row: 4;
-      grid-column: 1 / 13;
-      margin-top: 32px;
-    }
-    .facts {
-      grid-row: 5;
-      grid-template-columns: 1fr;
-      margin-top: 56px;
-    }
-    .facts div,
-    .facts div + div {
-      padding: 14px 0;
-      border-left: 0;
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    dd {
-      margin: 0;
-      text-align: right;
-    }
-    .chip-a { left: auto; right: -70%; top: 8%; }
-    .chip-b { left: auto; right: -84%; bottom: 14%; }
-    .chip-c { display: none; }
+    50% { transform: translateY(-7px); }
   }
 
   @media (max-width: 520px) {
+    .avatar-wrap {
+      width: 118px;
+    }
+    .chip-a { left: -84%; }
+    .chip-b { left: -90%; }
+    .chip-c { right: -88%; }
     .actions .btn {
-      flex: 1 1 100%;
-      justify-content: center;
+      flex: 1 1 auto;
+    }
+    .facts div {
+      font-size: 0.8rem;
     }
   }
 </style>

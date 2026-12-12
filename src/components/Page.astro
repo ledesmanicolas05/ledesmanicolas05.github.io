@@ -1,0 +1,22 @@
+---
+// The whole one-page site. Both /index.astro (es) and /en/index.astro render it;
+// every component reads the language from Astro.currentLocale.
+import Layout from '../layouts/Layout.astro';
+import Nav from './Nav.astro';
+import Hero from './Hero.astro';
+import About from './About.astro';
+import Projects from './Projects.astro';
+import Stack from './Stack.astro';
+import Contact from './Contact.astro';
+---
+
+<Layout>
+  <Nav />
+  <main id="contenido">
+    <Hero />
+    <Projects />
+    <About />
+    <Stack />
+    <Contact />
+  </main>
+</Layout>

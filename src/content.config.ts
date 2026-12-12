@@ -21,7 +21,7 @@ const projects = defineCollection({
       featured: z.boolean().default(false),
       cover: image(),
       coverAlt: z.string(),
-      gallery: z.array(z.object({ src: image(), alt: z.string() })).default([]),
+      gallery: z.array(z.object({ src: image(), alt: z.string(), altEn: z.string().optional() })).default([]),
       tech: z.array(z.string()),
       highlights: z.array(z.string()).default([]),
       links: z
@@ -32,6 +32,14 @@ const projects = defineCollection({
           download: z.string().url().optional(),
         })
         .default({}),
+      // English version of the texts (the Spanish ones above are the default).
+      en: z
+        .object({
+          summary: z.string(),
+          coverAlt: z.string(),
+          highlights: z.array(z.string()).default([]),
+        })
+        .optional(),
       // Optional per-project accent color (any CSS color).
       accent: z.string().optional(),
     }),

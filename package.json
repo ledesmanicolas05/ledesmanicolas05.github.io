@@ -12,9 +12,9 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@fontsource-variable/inter-tight": "^5.3.1",
-    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
-    "astro": "^7.5.0"
+    "astro": "^7.5.0",
+    "simple-icons": "^16.40.0"
   }
 }

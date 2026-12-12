@@ -1,20 +1,31 @@
 ---
-import { profile } from '../data/profile';
-const { about } = profile;
-// "*word*" is set in italic.
-const title = about.title.split(/(\*[^*]+\*)/).filter(Boolean);
+import Heading from './Heading.astro';
+import { copy } from '../data/profile';
+import { ui, getLang } from '../i18n';
+
+const lang = getLang(Astro.currentLocale);
+const t = copy(lang);
+const u = ui[lang];
+const icons = [
+  // What I do: code brackets
+  'M8 6 2 12l6 6M16 6l6 6-6 6',
+  // How I work: rocket-ish arrow (ship early)
+  'M5 19 19 5M9 5h10v10',
+  // What I'm after: people
+  'M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+];
 ---
 
 <section id="sobre-mi" class="section">
-  <div class="wrap grid">
-    <p class="label"><b>02</b> Sobre mí</p>
-    <h2 class="display">
-      {title.map((t) => (t.startsWith('*') ? <em>{t.slice(1, -1)}</em> : t))}
-    </h2>
-    <p class="lead">{about.lead}</p>
+  <div class="wrap">
+    <Heading kicker={u.nav.about} title={t.aboutTitle} />
+    <p class="lead">{t.aboutLead}</p>
     <div class="cols">
-      {about.columns.map((c) => (
-        <article class="col">
+      {t.aboutCols.map((c, i) => (
+        <article class="col panel">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={icons[i]} /></svg>
+          </span>
           <h3>{c.title}</h3>
           <p>{c.text}</p>
         </article>
@@ -24,67 +35,63 @@ const title = about.title.split(/(\*[^*]+\*)/).filter(Boolean);
 </section>
 
 <style>
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 24px;
-  }
-
-  .label {
-    grid-column: 1 / 13;
-    margin-bottom: 28px;
-  }
-
-  .display {
-    grid-column: 1 / 6;
-    align-self: start;
-  }
-
   .lead {
-    grid-column: 7 / 13;
-    margin: 0;
-    font-family: var(--serif);
-    font-size: clamp(1.45rem, 2.3vw, 2rem);
-    line-height: 1.3;
-    color: var(--ink);
+    max-width: 62ch;
+    margin: -24px 0 56px;
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    line-height: 1.55;
+    color: var(--text-2);
+    letter-spacing: -0.01em;
   }
 
   .cols {
-    grid-column: 1 / 13;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 24px;
-    margin-top: clamp(72px, 9vw, 120px);
+    gap: 16px;
   }
 
   .col {
-    padding-top: 20px;
-    border-top: 1px solid var(--line-strong);
+    padding: 26px;
+    transition:
+      border-color var(--base) var(--ease),
+      transform 400ms var(--ease);
+  }
+
+  .col:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+  }
+
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .icon svg {
+    width: 20px;
+    height: 20px;
   }
 
   h3 {
-    margin: 10px 0 10px;
+    margin: 20px 0 8px;
     font-size: 1.1rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: 650;
+    letter-spacing: -0.02em;
   }
 
   p {
     margin: 0;
-    color: var(--ink-2);
+    color: var(--muted);
   }
 
-  @media (max-width: 900px) {
-    .display,
-    .lead {
-      grid-column: 1 / 13;
-    }
-    .lead {
-      margin-top: 28px;
-    }
+  @media (max-width: 860px) {
     .cols {
       grid-template-columns: 1fr;
-      row-gap: 36px;
     }
   }
 </style>

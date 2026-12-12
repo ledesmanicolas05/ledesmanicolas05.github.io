@@ -33,3 +33,16 @@ Rediseño del portfolio con un loop de crítica: construir, revisar en el navega
   frases genéricas.
 
 **Crítica:** pendiente.
+
+## Ronda 2 — Dirección "21st.dev" (pedido del usuario)
+
+El usuario descartó la bitácora sobria y pidió algo como 21st.dev: fondo que se mueve, animaciones impecables, ES/EN y modo día/noche.
+
+- **Fondo:** `Silk.astro`, shader WebGL de cintas de seda en el color de acento. Media resolución, DPR máx. 1.5, se pausa fuera de pantalla o con la pestaña oculta, cuadro fijo con reduced motion, glow CSS si no hay WebGL. Lee los colores del tema y se redibuja al cambiarlo.
+- **Tema:** tokens `[data-theme=dark|light]` (zinc + azul eléctrico #3b63ff / #1f4bff). Script inline antes del primer pintado (localStorage → prefers-color-scheme). El toggle revela el tema nuevo con un círculo desde el botón (View Transitions), con fallback directo.
+- **Idioma:** i18n de Astro (`/` es, `/en/` en), textos en `profile.ts` e `i18n.ts`, campos `en` / `altEn` en el contenido, hreflang alternates.
+- **Tipografía:** Inter Variable 700 con tracking −0.045/−0.05em; JetBrains Mono para datos. Títulos de dos tonos (segunda mitad atenuada).
+- **Composición:** hero centrado (moneda + chips conservados), proyectos como paneles redondeados con glow que sigue el puntero, Sobre mí en tres tarjetas, Stack como bento con logos reales (simple-icons, colores de marca con ajuste por contraste), contacto en panel grande con luz de acento.
+- **Verificado:** 1440×900 y 375×812, oscuro y claro, ES y EN; sin errores de consola; scrollWidth 375 en móvil.
+
+Crítica: pendiente de la opinión del usuario sobre la dirección.
