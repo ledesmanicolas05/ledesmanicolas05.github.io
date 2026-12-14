@@ -60,3 +60,16 @@ Crítico (Agente 3, navegador real, 1440 y 375, claro/oscuro, ES/EN): 7 / 7 / 8 
 - Secciones con menos aire (`clamp(72px, 9vw, 128px)`), `text-wrap: pretty` en párrafos.
 - Celular: dos teléfonos grandes en Caiza en vez de tres chiquitos.
 - No aplicado a propósito: aparición al hacer scroll en tarjetas (la guía de diseño la desaconseja; el movimiento queda en hover, hero y swap).
+
+## Ronda 4 — Dirección "Deploy en vivo" + cartel (elegida por el usuario)
+
+Investigación: 89 landings de profitizebuild.com/landing-pages (concepto + stack) y videos de 22, fotograma a fotograma. Patrones tomados: página que se arma sola (Kairo), horas/etapas gigantes con color por etapa (Shari), corrección en rojo con el scroll (Cláusula), nombre gigante y cierre con la marca a todo el ancho (Traço, Lusco, Luneta). Casi todas usan GSAP + Lenis.
+
+- **Sistema:** papel `#eeeae2` / tinta `#141312`, un rojo señal `#d8341a`; modo día/noche conservado (papel ↔ tinta). Archivo Variable (eje de ancho: 62 % para carteles, 88 % para títulos) + JetBrains Mono. Fuera Inter, el azul eléctrico y el shader de seda.
+- **Inicio:** nombre en una línea ajustado al ancho exacto (dos en celular), moneda entre las palabras, hora de Argentina en vivo. Al cargar, marcos punteados con sus medidas y dos cursores arman la página (GSAP); con movimiento reducido no corre.
+- **Deploy (nuevo):** rankingNuzlol en cuatro etapas — Idea, Código, Servidor, En línea — fijas en escritorio, cada una con su color y número gigante; en Servidor, extracto real del Caddyfile, gunicorn.conf.py y systemd. Apiladas en celular.
+- **Proyectos:** título en cartel ajustado al largo del nombre, destacados numerados, tecnologías en línea, visor de capturas con teclado.
+- **Sobre mí:** el título es un diff — la frase vieja se tacha y la nueva se escribe con cursor.
+- **Stack:** tabla tecnología × proyecto (rankingNuzlol, Caiza, este sitio), generada desde los `.md`.
+- **Contacto:** fondo tinta fijo, email grande con copiar, "ESCRIBIME" a todo el ancho con las letras subiendo.
+- **Verificado:** 1440×900, 768 y 375×812; ES y EN; día y noche; movimiento reducido; visor, moneda, copiar y tema; sin errores de consola ni desborde horizontal.

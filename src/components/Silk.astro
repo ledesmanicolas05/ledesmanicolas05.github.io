@@ -87,16 +87,17 @@
       const rgb = (v: string) => {
         const probe = document.createElement('span');
         probe.style.color = v;
-        document.body.append(probe);
+        wrap.append(probe);
         const m = getComputedStyle(probe).color.match(/[\d.]+/g)!.map(Number);
         probe.remove();
         return [m[0] / 255, m[1] / 255, m[2] / 255];
       };
       const colours = () => {
-        const cs = getComputedStyle(document.documentElement);
+        // Colours come from where the silk sits (the hero sets its own dark palette).
+        const cs = getComputedStyle(wrap);
         gl.uniform3fv(uBg, rgb(cs.getPropertyValue('--bg').trim()));
-        gl.uniform3fv(uAccent, rgb(cs.getPropertyValue('--accent').trim()));
-        gl.uniform1f(uLight, document.documentElement.dataset.theme === 'light' ? 1 : 0);
+        gl.uniform3fv(uAccent, rgb(cs.getPropertyValue('--silk').trim()));
+        gl.uniform1f(uLight, cs.getPropertyValue('--silk-light').trim() === '1' ? 1 : 0);
       };
 
       // Half resolution: the silk is soft, so nobody sees the difference, and it is 4x cheaper.
@@ -156,8 +157,8 @@
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
   }
 
   canvas {
@@ -174,6 +175,6 @@
 
   /* No WebGL: a still glow in the accent colour. */
   .fallback {
-    background: radial-gradient(ellipse 70% 55% at 75% 10%, var(--accent-soft), transparent 70%);
+    background: radial-gradient(ellipse 70% 55% at 75% 10%, color-mix(in srgb, var(--silk) 35%, transparent), transparent 70%);
   }
 </style>

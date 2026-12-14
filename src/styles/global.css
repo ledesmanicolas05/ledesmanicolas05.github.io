@@ -1,63 +1,59 @@
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/archivo/standard.css';
 @import '@fontsource/jetbrains-mono/400.css';
+@import 'lenis/dist/lenis.css';
 
 /*
-  Night and day themes, set on <html data-theme> before first paint (Layout.astro).
-  Zinc neutrals, one electric-blue accent, Inter set heavy and tight for headings.
+  "Deploy en vivo" — poster type on paper and ink, one signal red.
+  Day = ink on paper, night = paper on ink. Set on <html data-theme> before first paint.
+  The deploy stages and the contact finale carry their own fixed colours in both themes.
 */
 :root,
-[data-theme='dark'] {
-  --bg: #09090b;
-  --surface: #111113;
-  --surface-2: #18181b;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --text: #fafafa;
-  --text-2: #d4d4d8;
-  --muted: #a1a1aa;
-  --accent: #3b63ff;
-  --accent-hover: #5279ff;
-  --accent-soft: rgba(59, 99, 255, 0.16);
-  --on-accent: #ffffff;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -30px rgba(0, 0, 0, 0.9);
-  --shadow-float: 0 16px 32px -12px rgba(0, 0, 0, 0.8);
-  --shadow-lift: 0 30px 60px -20px rgba(0, 0, 0, 0.85);
-  color-scheme: dark;
-}
-
 [data-theme='light'] {
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --surface-2: #f4f4f5;
-  --line: rgba(9, 9, 11, 0.08);
-  --line-strong: rgba(9, 9, 11, 0.16);
-  --text: #09090b;
-  --text-2: #27272a;
-  --muted: #52525b;
-  --accent: #1f4bff;
-  --accent-hover: #3a60ff;
-  --accent-soft: rgba(31, 75, 255, 0.1);
-  --on-accent: #ffffff;
-  --shadow: 0 1px 2px rgba(9, 9, 11, 0.04), 0 24px 60px -32px rgba(9, 9, 11, 0.25);
-  --shadow-float: 0 14px 28px -14px rgba(9, 9, 11, 0.28);
-  --shadow-lift: 0 24px 48px -20px rgba(9, 9, 11, 0.35);
+  --bg: #eeeae2;
+  --bg-2: #e5e0d6;
+  --ink: #141312;
+  --ink-2: #3a3734;
+  --muted: #67625b;
+  --line: rgba(20, 19, 18, 0.14);
+  --line-strong: rgba(20, 19, 18, 0.32);
+  --red: #d8341a;
+  --red-text: #b52a12;
+  --on-red: #141312;
+  --frame: #ffffff;
   color-scheme: light;
 }
 
-:root {
-  --sans: 'Inter Variable', system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, monospace;
-  --wrap: 1200px;
-  --gutter: clamp(20px, 4vw, 40px);
-  --r-sm: 10px;
-  --r-md: 16px;
-  --r-lg: 24px;
+[data-theme='dark'] {
+  --bg: #11100f;
+  --bg-2: #1a1917;
+  --ink: #ece8e0;
+  --ink-2: #c9c4ba;
+  --muted: #9b958b;
+  --line: rgba(236, 232, 224, 0.12);
+  --line-strong: rgba(236, 232, 224, 0.3);
+  --red: #ff5536;
+  --red-text: #ff6a4d;
+  --on-red: #141312;
+  --frame: #1f1e1c;
+  color-scheme: dark;
+}
 
-  /* Motion: a decisive ease-out for UI, a smooth in-out for larger moves. */
+:root {
+  --sans: 'Archivo Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --wrap: 1360px;
+  --gutter: clamp(18px, 3.2vw, 44px);
+
+  /* Fixed chapter colours: idea (paper), code (ink), server (red), live (gold). */
+  --st-idea: #eeeae2;
+  --st-code: #141312;
+  --st-server: #d8341a;
+  --st-live: #c8aa6e;
+
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --fast: 150ms;
-  --base: 250ms;
+  --fast: 160ms;
+  --base: 260ms;
 }
 
 *,
@@ -68,20 +64,26 @@
 
 html {
   overflow-x: clip;
-  scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  scroll-padding-top: 72px;
   background: var(--bg);
 }
 
 body {
   margin: 0;
   background: var(--bg);
-  color: var(--text);
+  color: var(--ink);
   font-family: var(--sans);
-  font-size: 16px;
-  line-height: 1.6;
-  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  font-size: 17px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  transition: background-color var(--base) var(--ease), color var(--base) var(--ease);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
 }
 
 p {
@@ -104,17 +106,15 @@ button {
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--red);
+  color: var(--on-red);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--red);
   outline-offset: 3px;
-  border-radius: 6px;
 }
 
-/* Theme switch: the new theme grows as a circle from the toggle (Nav.astro). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -127,10 +127,9 @@ button {
   left: 12px;
   z-index: 100;
   padding: 10px 16px;
-  border-radius: var(--r-sm);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
+  background: var(--red);
+  color: var(--on-red);
+  font-weight: 700;
   transform: translateY(-160%);
 }
 
@@ -139,153 +138,176 @@ button {
 }
 
 .wrap {
-  width: min(var(--wrap), 100% - var(--gutter) * 2);
+  width: min(100% - 2 * var(--gutter), var(--wrap));
   margin-inline: auto;
 }
 
-.section {
-  position: relative;
-  padding-block: clamp(72px, 9vw, 128px);
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
-/* Small pill above section titles. */
-.kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 20px;
-  padding: 5px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--muted);
-}
+/* ── Type ── */
 
-.kicker::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.title {
-  margin: 0;
-  font-size: clamp(2.3rem, 5.2vw, 4.2rem);
+/* Poster face: Archivo squeezed to its narrowest width, heavy, uppercase. */
+.poster {
+  font-family: var(--sans);
+  font-stretch: 62%;
   font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  line-height: 0.84;
+  letter-spacing: -0.005em;
+}
+
+/* Editorial titles: same family, normal width, tight. */
+.title {
+  font-size: clamp(2.1rem, 4.6vw, 4.2rem);
+  font-weight: 700;
+  font-stretch: 88%;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
-/* Second half of a heading, dimmed (the 21st.dev two-tone heading). */
-.title .dim,
-.dim {
+.title em {
+  font-style: normal;
+  color: var(--red-text);
+}
+
+.mono,
+.label {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.label {
+  text-transform: uppercase;
   color: var(--muted);
 }
 
-.note {
-  margin: 0;
-  max-width: 46ch;
-  color: var(--muted);
-  font-size: 1.05rem;
+.lead {
+  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+  line-height: 1.45;
+  color: var(--ink-2);
 }
 
-.link {
-  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 1px;
-  transition: background-size var(--base) var(--ease);
-}
+/* ── Buttons & links ── */
 
-.link:hover {
-  background-size: 100% 1px;
-}
-
-/* Buttons: they lift a pixel on hover and press on click. */
 .btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  font-size: 0.94rem;
-  font-weight: 600;
-  white-space: nowrap;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 0.95rem;
   cursor: pointer;
   transition:
-    transform var(--fast) var(--ease),
-    background-color var(--base) var(--ease),
-    border-color var(--base) var(--ease),
-    box-shadow var(--base) var(--ease);
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
 }
 
-.btn:hover {
-  border-color: var(--muted);
-  transform: translateY(-1px);
+.btn svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  transition: transform var(--base) var(--ease);
+}
+
+.btn-red {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--on-red);
 }
 
 .btn:active {
   transform: scale(0.97);
 }
 
-.btn-primary {
-  border-color: transparent;
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 8px 24px -10px var(--accent);
-}
-
-.btn-primary:hover {
-  border-color: transparent;
-  background: var(--accent-hover);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 12px 30px -10px var(--accent);
-}
-
-.btn svg {
-  width: 17px;
-  height: 17px;
-  transition: transform var(--base) var(--ease);
-}
-
-.btn:hover svg:last-child:not(:first-child) {
-  transform: translate(2px, -2px);
-}
-
-/* Bordered surface used by every card on the site. */
-.panel {
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-@media (max-width: 760px) {
-  html {
-    scroll-padding-top: 112px;
-  }
-}
-
-@media (hover: none) {
+@media (hover: hover) and (pointer: fine) {
   .btn:hover {
-    transform: none;
+    background: var(--ink);
+    color: var(--bg);
   }
+
+  .btn-red:hover {
+    border-color: var(--ink);
+  }
+
+  .btn:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* Underline that draws in from the left. */
+.link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+  transition: background-size var(--base) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    background-size: 100% 1.5px;
+  }
+}
+
+.section {
+  padding-block: clamp(88px, 12vw, 168px);
+}
+
+/* ── Reveal on scroll (motion.ts adds .in) ── */
+.motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 700ms var(--ease),
+    transform 700ms var(--ease);
+  transition-delay: calc(var(--d, 0) * 70ms);
+}
+
+.motion [data-reveal].in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Media is uncovered by a page-coloured curtain that pulls up.
+   (A curtain, not clip-path on the element: Chrome's IntersectionObserver
+   treats a fully clipped target as never visible.) */
+.motion [data-wipe] {
+  position: relative;
+}
+
+.motion [data-wipe]::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 3;
+  background: var(--bg);
+  transform-origin: 50% 0;
+  transition: transform 1000ms var(--ease-in-out);
+  pointer-events: none;
+}
+
+.motion [data-wipe].in::after {
+  transform: scaleY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
+    animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 1ms !important;
   }
 }

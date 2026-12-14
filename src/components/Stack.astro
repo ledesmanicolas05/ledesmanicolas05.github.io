@@ -1,166 +1,239 @@
 ---
 import * as icons from 'simple-icons';
-import Heading from './Heading.astro';
-import { profile, copy } from '../data/profile';
+import { getCollection } from 'astro:content';
+import { profile, copy, accentParts } from '../data/profile';
 import { ui, getLang } from '../i18n';
 
 const lang = getLang(Astro.currentLocale);
 const t = copy(lang);
 const u = ui[lang];
 
-type Item = { name: string | { es: string; en: string }; icon?: string };
-const label = (n: Item['name']) => (typeof n === 'string' ? n : n[lang]);
-// Brand colours too dark (or too light) to read on one of the themes use the text colour there.
-const lum = (hex: string) => {
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-const iconOf = (key?: string) => {
-  const ic = key ? (icons as Record<string, { path: string; hex: string; title: string }>)[key] : undefined;
-  if (!ic) return undefined;
-  const l = lum(ic.hex);
-  return { path: ic.path, hex: `#${ic.hex}`, darkish: l < 0.25, lightish: l > 0.75 };
-};
-const groups = [
-  ...profile.skills.map((g) => ({ title: g.group[lang], items: g.items as Item[], learning: false })),
-  { title: t.learningLabel, items: profile.learning as Item[], learning: true },
+type Item = { name: string; icon?: string };
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// Columns: every project, plus this site. A tech is "used" when the project lists it;
+// Git counts for any project with a public repository.
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const columns = [
+  ...projects.map((p) => ({
+    name: p.data.title,
+    short: p.data.title.replace(/^ranking/i, ''),
+    uses: new Set([...p.data.tech.map(norm), ...(p.data.links.repo ? ['git'] : [])]),
+  })),
+  { name: u.thisSite, short: lang === 'en' ? 'Site' : 'Sitio', uses: new Set(['astro', 'html', 'css', 'javascript', 'typescript', 'git']) },
 ];
+
+const learning = new Set((profile.learning as Item[]).map((i) => norm(i.name)));
+const groups = [
+  ...profile.skills.map((g) => ({ title: g.group[lang], items: g.items as Item[] })),
+  { title: t.learningLabel, items: profile.learning as Item[] },
+];
+const iconOf = (key?: string) =>
+  key ? (icons as Record<string, { path: string } | undefined>)[key]?.path : undefined;
 ---
 
-<section id="stack" class="section">
+<section id="stack" class="section stack" aria-labelledby="stack-title">
   <div class="wrap">
-    <Heading kicker={u.nav.stack} title={t.stackTitle} note={t.stackNote} />
+    <header class="head">
+      <p class="label" data-reveal>{u.nav.stack}</p>
+      <h2 id="stack-title" class="title" data-reveal style="--d:1">
+        {accentParts(t.stackTitle).map((p) => (p.accent ? <em>{p.text}</em> : p.text))}
+      </h2>
+      <p class="lead" data-reveal style="--d:2">{t.stackNote}</p>
+    </header>
 
-    <div class="bento">
-      {groups.map((g) => (
-        <article class:list={['group', 'panel', { learning: g.learning }]}>
-          <h3>{g.title}</h3>
-          <ul>
+    <div class="scroller" data-reveal>
+      <table>
+        <caption class="sr-only">{u.stackCaption}</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="label">{u.stackRows}</th>
+            {columns.map((c) => (
+              <th scope="col" class="label col">
+                <span class="full">{c.name}</span>
+                <span class="short">{c.short}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        {groups.map((g) => (
+          <tbody>
+            <tr class="group">
+              <th scope="colgroup" colspan={columns.length + 1} class="label">{g.title}</th>
+            </tr>
             {g.items.map((it) => {
-              const ic = iconOf(it.icon);
-              return (
-                <li>
-                  {ic ? (
-                    <span class:list={['logo', { darkish: ic.darkish, lightish: ic.lightish }]} style={`--brand:${ic.hex}`}>
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ic.path} /></svg>
-                    </span>
-                  ) : (
-                    <span class="logo plain" aria-hidden="true">{label(it.name).slice(0, 2)}</span>
-                  )}
-                  {label(it.name)}
-                </li>
-              );
-            })}
-          </ul>
-        </article>
-      ))}
+                const path = iconOf(it.icon);
+                return (
+                  <tr>
+                    <th scope="row">
+                      <span class="tech">
+                        {path ? (
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
+                        ) : (
+                          <span class="ph" aria-hidden="true"></span>
+                        )}
+                        {it.name}
+                        {learning.has(norm(it.name)) && <span class="learn mono">{u.learning}</span>}
+                      </span>
+                    </th>
+                    {columns.map((c) => {
+                      const used = c.uses.has(norm(it.name));
+                      return (
+                        <td class:list={{ used }}>
+                          <span class="cell" aria-hidden="true"></span>
+                          <span class="sr-only">{used ? `${u.used} ${c.name}` : '—'}</span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+          </tbody>
+        ))}
+      </table>
     </div>
   </div>
 </section>
 
 <style>
-  .bento {
+  .head {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px clamp(20px, 4vw, 64px);
+    align-items: end;
+    margin-bottom: clamp(36px, 5vw, 64px);
   }
 
-  /* 2 + 2 wide on top, 3 + 3 below ... five cards in a 6-column bento. */
-  .group:nth-child(1),
-  .group:nth-child(2) {
-    grid-column: span 3;
+  .head .label {
+    grid-column: 1 / -1;
   }
 
-  .group:nth-child(n + 3) {
-    grid-column: span 2;
+  .scroller {
+    overflow-x: auto;
   }
 
-  .group {
-    padding: 24px;
-    transition: border-color var(--base) var(--ease);
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.98rem;
   }
 
-  .group:hover {
-    border-color: var(--line-strong);
+  thead th {
+    padding: 0 0 12px;
+    text-align: left;
+    font-weight: 400;
+    border-bottom: 1.5px solid var(--ink);
   }
 
-  .learning {
-    border: 1px dashed var(--line-strong);
-    background: color-mix(in srgb, var(--surface) 40%, transparent);
-    box-shadow: none;
+  th.col {
+    width: 17%;
+    text-align: center;
+    color: var(--ink);
   }
 
-  h3 {
-    margin: 0 0 18px;
-    font-size: 0.8rem;
+  .short {
+    display: none;
+  }
+
+  .group th {
+    padding: 26px 0 8px;
+    text-align: left;
+    font-weight: 400;
+    color: var(--red-text);
+  }
+
+  tbody tr:not(.group) {
+    border-bottom: 1px solid var(--line);
+    transition: background-color var(--fast) var(--ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    tbody tr:not(.group):hover {
+      background: var(--bg-2);
+    }
+  }
+
+  tbody th[scope='row'] {
+    padding: 11px 0;
+    text-align: left;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--muted);
   }
 
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  li {
+  .tech {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
-    padding: 7px 12px 7px 7px;
-    border: 1px solid var(--line);
-    border-radius: 11px;
-    background: var(--surface-2);
-    font-size: 0.92rem;
-    font-weight: 550;
-    transition:
-      transform var(--base) var(--ease),
-      border-color var(--base) var(--ease);
+    gap: 10px;
   }
 
-  li:hover {
-    transform: translateY(-2px);
-    border-color: var(--line-strong);
-  }
-
-  .logo {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    background: var(--surface);
-    color: var(--brand);
-  }
-
-  .logo svg {
-    width: 15px;
-    height: 15px;
+  .tech svg,
+  .ph {
+    width: 17px;
+    height: 17px;
+    flex: none;
     fill: currentColor;
   }
 
-  :global([data-theme='dark']) .logo.darkish,
-  :global([data-theme='light']) .logo.lightish {
-    color: var(--text);
+  .learn {
+    padding: 1px 7px;
+    border: 1px solid var(--red);
+    color: var(--red-text);
+    font-size: 0.68rem;
+    font-weight: 400;
+    text-transform: uppercase;
   }
 
-  .plain {
-    font-size: 0.66rem;
-    font-weight: 700;
-    color: var(--muted);
+  td {
+    text-align: center;
   }
 
-  @media (max-width: 860px) {
-    .bento {
+  /* Used = a solid square; not used = a short dash. */
+  .cell {
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+    background: var(--line-strong);
+    vertical-align: middle;
+  }
+
+  .used .cell {
+    width: 14px;
+    height: 14px;
+    background: var(--ink);
+  }
+
+  /* Squares pop in, row by row, when the table shows up. */
+  :global(.motion) .scroller .used .cell {
+    transform: scale(0);
+    transition: transform 400ms var(--ease);
+  }
+
+  :global(.motion) .scroller:global(.in) .used .cell {
+    transform: scale(1);
+  }
+
+  :global(.motion) .scroller:global(.in) tbody tr:nth-child(2) .cell { transition-delay: 120ms; }
+  :global(.motion) .scroller:global(.in) tbody tr:nth-child(3) .cell { transition-delay: 180ms; }
+  :global(.motion) .scroller:global(.in) tbody tr:nth-child(4) .cell { transition-delay: 240ms; }
+  :global(.motion) .scroller:global(.in) tbody tr:nth-child(5) .cell { transition-delay: 300ms; }
+
+  @media (max-width: 760px) {
+    .head {
       grid-template-columns: 1fr;
     }
-    .group:nth-child(n) {
-      grid-column: auto;
+    .full {
+      display: none;
+    }
+    .short {
+      display: inline;
+    }
+    th.col {
+      width: 19%;
+      padding-inline: 2px;
+      font-size: 0.64rem;
+      letter-spacing: 0;
+    }
+    table {
+      font-size: 0.92rem;
     }
   }
 </style>

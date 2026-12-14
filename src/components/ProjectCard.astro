@@ -1,5 +1,6 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
 import { ui, getLang } from '../i18n';
@@ -20,111 +21,113 @@ const summary = en?.summary ?? p.summary;
 const highlights = en?.highlights?.length ? en.highlights : p.highlights;
 const coverAlt = en?.coverAlt ?? p.coverAlt;
 const altOf = (g: { alt: string; altEn?: string }) => (lang === 'en' && g.altEn ? g.altEn : g.alt);
-const gallery = p.gallery.map((g) => ({ src: g.src, alt: altOf(g) }));
+
+// Every screenshot, cover first.
+const all = [{ src: p.cover, alt: coverAlt }, ...p.gallery.map((g) => ({ src: g.src, alt: altOf(g) }))];
+
+// Browser projects: clicking a thumbnail swaps it with the big screen. Each shot
+// carries both sizes so either slot can show it.
+const sized = async (src: ImageMetadata, widths: number[]) => {
+  const img = await getImage({ src, widths, format: 'webp' });
+  return { src: img.src, srcset: img.srcSet.attribute };
+};
+const shots = await Promise.all(
+  all.map(async (s) => ({ big: await sized(s.src, [640, 960, 1400]), small: await sized(s.src, [320, 480]), alt: s.alt })),
+);
+
 const number = String(index + 1).padStart(2, '0');
 const style = p.accent ? `--p-accent:${p.accent}` : '';
-// Every other project puts the media on the left.
-const flip = index % 2 === 1;
-const phones = [{ src: p.cover, alt: coverAlt }, ...gallery].slice(0, 3);
-// Browser mode: the cover is the big screen, the rest float underneath (max 4).
-const shots = gallery.slice(0, 4);
-// Square images (an app icon used as a placeholder) are shown whole, not cropped.
-const isSquare = (img: { width: number; height: number }) => img.width / img.height > 0.8;
+const isPhone = p.device === 'phone';
+const phones = all.slice(0, 3);
+const thumbs = all.slice(1, 5);
+const host = p.displayUrl ?? (p.links.live ? new URL(p.links.live).host : '');
 ---
 
-<article class:list={['project', 'panel', { flip, 'is-phone': p.device === 'phone' }]} style={style}>
+<article class:list={['project', { phone: isPhone }]} style={style} aria-labelledby={`p-${project.id}`}>
+  <header class="top" data-reveal>
+    <span class="mono num">{number}</span>
+    <ul class="meta mono">
+      <li>{u.types[p.type]}</li>
+      <li class:list={['status', p.status]}><span class="dot" aria-hidden="true"></span>{u.status[p.status]}</li>
+      <li>{p.year}</li>
+    </ul>
+  </header>
 
-  <div class="media">
-    {p.device === 'phone' ? (
-      <div class="phones">
-        {phones.map((shot, i) => (
-          <div class:list={['phone', `phone-${i}`]}>
-            <span class="notch" aria-hidden="true"></span>
-            <Image
-              src={shot.src}
-              alt={shot.alt}
-              widths={[300, 600]}
-              sizes="240px"
-              class:list={['screen', { contain: isSquare(shot.src) }]}
-              loading={index === 0 && i === 0 ? 'eager' : 'lazy'}
-            />
-          </div>
-        ))}
-      </div>
-    ) : (
-      <Fragment>
-        <div class="browser">
-          <span></span><span></span><span></span>
-          {p.links.live && <em>{p.displayUrl ?? new URL(p.links.live).host}</em>}
-        </div>
-        <div class="stage" data-stage>
-          <Image
-            src={p.cover}
-            alt={coverAlt}
-            widths={[480, 900, 1440]}
-            sizes="(max-width: 900px) 100vw, 640px"
-            loading={index === 0 ? 'eager' : 'lazy'}
-          />
-        </div>
-        {shots.length > 0 && (
-          <div class="thumbs">
-            {shots.map((shot, i) => (
-              <button type="button" class="thumb" style={`--i:${i}`} aria-label={`${u.viewLarge}: ${shot.alt}`} data-view={u.viewLarge}>
-                <Image
-                  src={shot.src}
-                  alt={shot.alt}
-                  widths={[480, 900, 1440]}
-                  sizes="(max-width: 900px) 100vw, 640px"
-                  loading="lazy"
-                />
-              </button>
-            ))}
-          </div>
-        )}
-      </Fragment>
-    )}
-  </div>
+  <h3 id={`p-${project.id}`} class="name poster" data-reveal style={`--len:${p.title.length}`}>{p.title}</h3>
 
   <div class="body">
-    <p class="meta">
-      <span class="no">{number}</span>
-      <span>{u.types[p.type]}</span>
-      <span class:list={['state', p.status]}>{u.status[p.status]}</span>
-      <span>{p.year}</span>
-    </p>
-    <h3>{p.title}</h3>
-    <p class="summary">{summary}</p>
+    <div class="copy">
+      <p class="lead" data-reveal>{summary}</p>
 
-    {highlights.length > 0 && (
-      <ul class="highlights">
-        {highlights.map((h) => <li>{h}</li>)}
-      </ul>
-    )}
+      <ol class="highlights">
+        {highlights.map((h, i) => (
+          <li data-reveal style={`--d:${i}`}>
+            <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+            <span>{h}</span>
+          </li>
+        ))}
+      </ol>
 
-    <ul class="tech">
-      {p.tech.map((x) => <li>{x}</li>)}
-    </ul>
+      <p class="tech mono" data-reveal>
+        {p.tech.map((x, i) => (
+          <Fragment>{i > 0 && <span class="sep" aria-hidden="true">/</span>}<span>{x}</span></Fragment>
+        ))}
+      </p>
 
-    <div class="links">
-      {p.links.live && (
-        <a href={p.links.live} class="btn btn-primary" target="_blank" rel="noopener">
-          {u.openApp} <Icon name="external" />
-        </a>
-      )}
-      {p.links.demo && (
-        <a href={p.links.demo} class="btn" target="_blank" rel="noopener">
-          {u.demo} <Icon name="external" />
-        </a>
-      )}
-      {p.links.download && (
-        <a href={p.links.download} class="btn btn-primary" target="_blank" rel="noopener">
-          {u.download} <Icon name="download" />
-        </a>
-      )}
-      {p.links.repo && (
-        <a href={p.links.repo} class="btn" target="_blank" rel="noopener">
-          <Icon name="github" /> {u.code}
-        </a>
+      <div class="links" data-reveal>
+        {p.links.live && (
+          <a href={p.links.live} class="btn btn-red" target="_blank" rel="noopener">{u.openApp} <Icon name="external" /></a>
+        )}
+        {p.links.demo && (
+          <a href={p.links.demo} class="btn" target="_blank" rel="noopener">{u.demo} <Icon name="external" /></a>
+        )}
+        {p.links.download && (
+          <a href={p.links.download} class="btn" target="_blank" rel="noopener"><Icon name="download" /> {u.download}</a>
+        )}
+        {p.links.repo && (
+          <a href={p.links.repo} class="btn" target="_blank" rel="noopener"><Icon name="github" /> {u.code}</a>
+        )}
+      </div>
+    </div>
+
+    <div class="media">
+      {isPhone ? (
+        <div class="phones" data-wipe>
+          {phones.map((s) => (
+            <div class="device">
+              <Image src={s.src} alt={s.alt} widths={[320, 640]} sizes="(max-width: 760px) 44vw, 240px" loading="lazy" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <Fragment>
+          <div class="screen" data-wipe data-shots={JSON.stringify(shots)}>
+            <span class="bar" aria-hidden="true"><i></i><i></i><i></i>{host && <span>{host}</span>}</span>
+            <img
+              class="main"
+              src={shots[0].big.src}
+              srcset={shots[0].big.srcset}
+              sizes="(max-width: 900px) 92vw, 58vw"
+              alt={shots[0].alt}
+              width={all[0].src.width}
+              height={all[0].src.height}
+              loading="lazy"
+              decoding="async"
+              data-shot="0"
+            />
+          </div>
+          {thumbs.length > 0 && (
+            <ul class="thumbs" aria-label={`${u.gallery} ${p.title}`}>
+              {thumbs.map((s, i) => (
+                <li data-reveal style={`--d:${i}`}>
+                  <button type="button" data-slot={i} aria-label={`${u.showShot}: ${s.alt}`}>
+                    <img src={shots[i + 1].small.src} srcset={shots[i + 1].small.srcset} sizes="160px" alt="" width={s.src.width} height={s.src.height} loading="lazy" decoding="async" data-shot={i + 1} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Fragment>
       )}
     </div>
   </div>
@@ -132,515 +135,304 @@ const isSquare = (img: { width: number; height: number }) => img.width / img.hei
 
 <style>
   .project {
-    --p-accent: var(--accent);
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 24px;
-    padding: 12px;
-    transition:
-      border-color var(--base) var(--ease),
-      transform 400ms var(--ease);
+    --p-accent: var(--red);
+    padding-block: clamp(40px, 6vw, 80px);
+    border-top: 1.5px solid var(--ink);
   }
 
-  /* Soft accent glow that follows the pointer (coordinates set by the script). */
-  .project::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), var(--accent-soft), transparent 60%);
-    opacity: 0;
-    transition: opacity 400ms var(--ease);
-    pointer-events: none;
-  }
-
-  .project:hover {
-    border-color: var(--line-strong);
-  }
-
-  .project:hover::before {
-    opacity: 1;
-  }
-
-  .body {
-    position: relative;
-    grid-column: 1 / 6;
-    grid-row: 1;
+  .top {
     display: flex;
-    flex-direction: column;
-    padding: 28px 16px 20px 20px;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
   }
 
-  .media {
-    grid-column: 6 / 13;
-    grid-row: 1;
-  }
-
-  .flip .body {
-    grid-column: 8 / 13;
-    padding: 28px 20px 20px 16px;
-  }
-
-  .flip .media {
-    grid-column: 1 / 8;
+  .num {
+    font-size: 0.85rem;
+    color: var(--red-text);
   }
 
   .meta {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin: 0 0 20px;
-    font-size: 0.78rem;
-    font-weight: 500;
+    gap: 6px 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-transform: uppercase;
+    font-size: 0.75rem;
     color: var(--muted);
   }
 
-  .meta span {
-    padding: 3px 10px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-  }
-
-  .meta .no {
-    border: 0;
-    padding-left: 0;
-    font-family: var(--mono);
-  }
-
-  .state {
+  .status {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: var(--text);
+    color: var(--ink);
   }
 
-  .state::before {
-    content: '';
-    width: 6px;
-    height: 6px;
+  .dot {
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: var(--muted);
+    background: var(--p-accent);
   }
 
-  .state.live::before {
-    background: #22c55e;
-    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+  .status.live .dot {
+    background: #2fb36d;
   }
 
-  .state.wip::before {
-    background: #f59e0b;
-    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+  .name {
+    margin: clamp(12px, 2vw, 24px) 0 clamp(28px, 4vw, 52px);
+    /* As big as fits on one line: about 0.55em per condensed capital, wide ones included. */
+    font-size: min(12rem, calc((100vw - 2 * var(--gutter)) / (var(--len, 8) * 0.56)));
+    overflow-wrap: anywhere;
   }
 
-  h3 {
-    margin: 0 0 12px;
-    font-size: clamp(1.9rem, 3.2vw, 2.6rem);
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: -0.045em;
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(28px, 5vw, 88px);
+    align-items: start;
   }
 
-  .summary {
-    margin: 0;
-    color: var(--muted);
+  .project:nth-child(even) .body {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .project:nth-child(even) .media {
+    order: -1;
   }
 
   .highlights {
-    display: grid;
-    gap: 10px;
-    margin: 22px 0 0;
+    margin: 28px 0 0;
     padding: 0;
     list-style: none;
+    border-top: 1px solid var(--line);
   }
 
   .highlights li {
-    position: relative;
-    padding-left: 22px;
-    color: var(--text-2);
-    font-size: 0.93rem;
-    line-height: 1.5;
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 8px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.98rem;
   }
 
-  /* Check mark in the accent colour. */
-  .highlights li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.3em;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center / 9px no-repeat,
-      var(--accent);
+  .highlights .mono {
+    padding-top: 3px;
+    color: var(--red-text);
   }
 
   .tech {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin: 24px 0 28px;
-    padding: 0;
-    list-style: none;
+    gap: 4px 8px;
+    margin-top: 22px;
+    color: var(--ink-2);
   }
 
-  .tech li {
-    padding: 3px 9px;
-    border-radius: 6px;
-    background: var(--surface-2);
-    font-family: var(--mono);
-    font-size: 0.75rem;
+  .sep {
     color: var(--muted);
   }
 
   .links {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: auto;
+    gap: 10px;
+    margin-top: 26px;
   }
 
-  /* ── Media panel ── */
-  .media {
+  /* ── Media ── */
+  .media button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .screen {
     position: relative;
-    align-self: center;
-    padding: clamp(18px, 3vw, 36px);
-    border: 1px solid var(--line);
-    border-radius: calc(var(--r-lg) - 8px);
-    background: var(--surface-2);
     overflow: hidden;
+    border: 1px solid var(--line-strong);
+    background: #0d0d0c;
+    box-shadow: 0 30px 60px -36px rgba(0, 0, 0, 0.6);
   }
 
-  .browser {
+  .bar {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 10px 14px;
-    border: 1px solid var(--line);
-    border-bottom: 0;
-    border-radius: var(--r-sm) var(--r-sm) 0 0;
-    background: var(--surface);
+    padding: 9px 12px;
+    background: #1b1a18;
+    color: rgba(236, 232, 224, 0.55);
+    font: 0.7rem var(--mono);
+    text-align: left;
   }
 
-  .browser span {
+  .bar i {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--line-strong);
+    background: rgba(236, 232, 224, 0.2);
   }
 
-  .browser em {
+  .bar span {
     margin-left: 10px;
-    font-family: var(--mono);
-    font-style: normal;
-    font-size: 0.75rem;
-    color: var(--muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
-  .stage {
-    position: relative;
+  /* Fixed frame so taller screenshots don't make the page jump when swapped in. */
+  .screen img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  /* Quick dip while the big screen changes picture. */
+  .main.swapping {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+
+  .screen img {
+    transition:
+      opacity 180ms var(--ease),
+      transform 180ms var(--ease);
+  }
+
+  .thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .thumbs button {
     aspect-ratio: 16 / 10;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-top: 0;
-    background: var(--bg);
-  }
-
-  .stage :global(img),
-  .thumb :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-  }
-
-  .stage :global(img) {
-    transition: transform 700ms var(--ease);
-    transform-origin: top center;
-  }
-
-  .media:hover .stage :global(img) {
-    transform: scale(1.02);
-  }
-
-  /* Floating screenshots: click one and it trades places with the big one. */
-  .thumbs {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin: -7% 16px 0;
-  }
-
-  .thumb {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-sm);
-    background: var(--bg);
-    box-shadow: var(--shadow-float);
-    cursor: pointer;
-    animation: drift 6s ease-in-out calc(var(--i) * -1.5s) infinite;
     transition:
-      border-color var(--base) var(--ease),
-      transform var(--base) var(--ease);
+      border-color var(--fast) var(--ease),
+      transform var(--fast) var(--ease);
   }
 
-  @keyframes drift {
-    50% { translate: 0 -6px; }
-  }
-
-  .thumb:hover,
-  .thumb:focus-visible {
-    animation-play-state: paused;
-    border-color: var(--accent);
-    transform: translateY(-4px);
-  }
-
-  .thumb:active {
-    transform: translateY(-2px) scale(0.97);
-  }
-
-  /* While a swap is flying, the real images wait hidden under the ghosts. */
-  .stage.is-busy :global(img),
-  .thumb.is-busy :global(img) {
-    visibility: hidden;
-  }
-
-  :global(.swap-ghost) {
-    position: absolute;
-    z-index: 60;
-    margin: 0;
-    object-fit: cover;
-    object-position: top;
-    transform-origin: top left;
-    pointer-events: none;
-    border-radius: var(--r-sm);
-    box-shadow: var(--shadow-lift);
-  }
-
-  /* ── Phone mockups for mobile apps ── */
-  .phones {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding-block: 12px;
-  }
-
-  .phone {
-    position: relative;
-    flex: none;
-    width: 200px;
-    max-width: 32%;
-    aspect-ratio: 9 / 19.5;
-    padding: 6px;
-    border-radius: 30px;
-    background: #050505;
-    border: 1px solid var(--line-strong);
-    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
-    transition: transform 600ms var(--ease);
-  }
-
-  .phone + .phone {
-    margin-left: 18px;
-  }
-
-  .phone-1 {
-    transform: translateY(40px);
-  }
-
-  .phone-2 {
-    transform: translateY(80px);
-  }
-
-  .media:hover .phone-0 {
-    transform: translateY(-6px);
-  }
-
-  .media:hover .phone-1 {
-    transform: translateY(28px);
-  }
-
-  .media:hover .phone-2 {
-    transform: translateY(62px);
-  }
-
-  .notch {
-    position: absolute;
-    top: 13px;
-    left: 50%;
-    z-index: 1;
-    width: 28%;
-    height: 13px;
-    transform: translateX(-50%);
-    border-radius: 999px;
-    background: #000;
-  }
-
-  .phone :global(.screen) {
+  .thumbs img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: top;
-    border-radius: 24px;
-    background: var(--bg);
   }
 
-  .phone :global(.screen.contain) {
-    object-fit: contain;
-    object-position: center;
-    padding: 22%;
-    image-rendering: pixelated;
+  .thumbs button:active {
+    transform: scale(0.97);
   }
 
-  .is-phone .media {
-    padding-bottom: calc(clamp(20px, 3vw, 36px) + 80px);
+  @media (hover: hover) and (pointer: fine) {
+    .thumbs button:hover {
+      border-color: var(--p-accent);
+    }
   }
+
+  /* Phones: three screens in a row, the middle one raised. */
+  .phones {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(10px, 2vw, 22px);
+    align-items: center;
+    padding: clamp(20px, 3vw, 40px);
+    background: color-mix(in srgb, var(--p-accent) 22%, var(--bg-2));
+  }
+
+  .device {
+    overflow: hidden;
+    border: 5px solid #141312;
+    border-radius: 26px;
+    background: #141312;
+    box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.6);
+    transition: transform 500ms var(--ease);
+  }
+
+  .device img {
+    width: 100%;
+    height: auto;
+    border-radius: 20px;
+  }
+
+  .device:nth-child(2) {
+    transform: translateY(-18px);
+  }
+
 
   @media (max-width: 900px) {
     .body,
-    .flip .body {
-      grid-column: 1 / 13;
-      grid-row: 2;
-      padding: 24px 8px 8px;
+    .project:nth-child(even) .body {
+      grid-template-columns: 1fr;
     }
-    .media,
-    .flip .media {
-      grid-column: 1 / 13;
-      grid-row: 1;
-    }
-    .thumbs {
-      gap: 10px;
-      margin: -6% 8px 0;
-    }
-    .phone {
-      border-radius: 22px;
-      padding: 4px;
-    }
-    .phone :global(.screen) {
-      border-radius: 18px;
-    }
-    .phone + .phone {
-      margin-left: 10px;
-    }
-    .phone-1 { transform: translateY(24px); }
-    .phone-2 { transform: translateY(48px); }
-    .is-phone .media {
-      padding-bottom: 68px;
+    .project:nth-child(even) .media {
+      order: 0;
     }
   }
 
   @media (max-width: 520px) {
-    .phone {
-      max-width: 44%;
-    }
-    .phone-2 {
-      display: none;
-    }
     .thumbs {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      margin: 14px 0 0;
+      grid-template-columns: repeat(2, 1fr);
     }
-    .links .btn {
-      flex: 1 1 100%;
-      justify-content: center;
+    .device {
+      border-width: 3px;
+      border-radius: 18px;
     }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .thumb {
-      animation: none;
+    .device img {
+      border-radius: 14px;
     }
   }
 </style>
 
 <script>
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const EASE = 'cubic-bezier(0.65, 0, 0.2, 1)';
+  type Shot = { big: { src: string; srcset: string }; small: { src: string; srcset: string }; alt: string };
 
-  // A floating copy of `img` placed exactly over `from`, flown to `to`.
-  async function fly(img: HTMLImageElement, from: DOMRect, to: DOMRect, lift: number, ready: Promise<unknown>) {
-    const ghost = img.cloneNode() as HTMLImageElement;
-    ghost.className = 'swap-ghost';
-    ghost.removeAttribute('loading');
-    ghost.src = img.currentSrc || img.src;
-    Object.assign(ghost.style, {
-      left: `${from.left + scrollX}px`,
-      top: `${from.top + scrollY}px`,
-      width: `${from.width}px`,
-      height: `${from.height}px`,
-    });
-    await ghost.decode().catch(() => {});
-    document.body.append(ghost);
-    await ready;
-    const dx = to.left - from.left;
-    const dy = to.top - from.top;
-    const sx = to.width / from.width;
-    const sy = to.height / from.height;
-    // Arc the path: the ghost rises (or dips) mid-flight instead of sliding straight.
-    const anim = ghost.animate(
-      [
-        { transform: 'translate(0, 0) scale(1, 1) rotate(0deg)' },
-        {
-          transform: `translate(${dx / 2}px, ${dy / 2 + lift}px) scale(${(1 + sx) / 2}, ${(1 + sy) / 2}) rotate(${lift > 0 ? 3 : -3}deg)`,
-          offset: 0.5,
-        },
-        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy}) rotate(0deg)` },
-      ],
-      { duration: 760, easing: EASE },
-    );
-    return anim.finished.then(() => ghost.remove());
-  }
+  // Thumbnail click: that picture goes to the big screen and the one that was
+  // there takes its place in the row.
+  document.querySelectorAll<HTMLElement>('.project .screen[data-shots]').forEach((screen) => {
+    const shots: Shot[] = JSON.parse(screen.dataset.shots!);
+    const main = screen.querySelector<HTMLImageElement>('img.main')!;
+    const media = screen.closest('.media')!;
+    const label = (btn: HTMLButtonElement, alt: string) => {
+      const prefix = btn.getAttribute('aria-label')!.split(':')[0];
+      btn.setAttribute('aria-label', `${prefix}: ${alt}`);
+    };
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-  document.querySelectorAll<HTMLElement>('.project').forEach((card) => {
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      card.style.setProperty('--my', `${e.clientY - r.top}px`);
-    });
-    const stage = card.querySelector<HTMLElement>('[data-stage]');
-    if (!stage) return;
-    let busy = false;
-
-    card.querySelectorAll<HTMLButtonElement>('.thumb').forEach((thumb) => {
-      thumb.addEventListener('click', async () => {
-        if (busy) return;
-        const big = stage.querySelector('img')!;
-        const small = thumb.querySelector('img')!;
-        const swap = () => {
-          stage.append(small);
-          thumb.append(big);
-          thumb.setAttribute('aria-label', `${thumb.dataset.view}: ${big.alt}`);
+    media.querySelectorAll<HTMLButtonElement>('.thumbs button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const thumb = btn.querySelector('img')!;
+        const incoming = Number(thumb.dataset.shot);
+        const outgoing = Number(main.dataset.shot);
+        const show = () => {
+          main.srcset = shots[incoming].big.srcset;
+          main.src = shots[incoming].big.src;
+          main.alt = shots[incoming].alt;
+          main.dataset.shot = String(incoming);
+          main.loading = 'eager';
         };
-        if (reduce.matches) return swap();
-
-        busy = true;
-        const a = stage.getBoundingClientRect();
-        const b = thumb.getBoundingClientRect();
-        // Both ghosts decode first; only then are the real images hidden, so nothing flashes empty.
-        let go!: () => void;
-        const ready = new Promise<void>((r) => (go = r));
-        const flights = [fly(small, b, a, -60, ready), fly(big, a, b, 40, ready)];
-        await new Promise((r) => requestAnimationFrame(r));
-        await Promise.all([small, big].map((i) => i.decode().catch(() => {})));
-        stage.classList.add('is-busy');
-        thumb.classList.add('is-busy');
-        go();
-        await Promise.all([...flights, new Promise((r) => setTimeout(r, 380)).then(swap)]);
-        stage.classList.remove('is-busy');
-        thumb.classList.remove('is-busy');
-        // Landing: a soft settle on both.
-        thumb.animate([{ scale: '0.9' }, { scale: '1.04' }, { scale: '1' }], { duration: 450, easing: 'ease-out' });
-        busy = false;
+        thumb.srcset = shots[outgoing].small.srcset;
+        thumb.src = shots[outgoing].small.src;
+        thumb.dataset.shot = String(outgoing);
+        label(btn, shots[outgoing].alt);
+        if (calm.matches) return show();
+        main.classList.add('swapping');
+        setTimeout(() => {
+          show();
+          const done = () => main.classList.remove('swapping');
+          main.complete ? requestAnimationFrame(done) : main.addEventListener('load', done, { once: true });
+        }, 180);
       });
     });
   });

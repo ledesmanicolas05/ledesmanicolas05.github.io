@@ -3,7 +3,7 @@ import '../styles/global.css';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { profile, copy } from '../data/profile';
 import { ui, getLang } from '../i18n';
-import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
 
 const lang = getLang(Astro.currentLocale);
 const t = copy(lang);
@@ -25,9 +25,9 @@ const alternates = (['es', 'en'] as const).map((l) => ({
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
-    <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#11100f" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_AR'} />
     <meta property="og:title" content={title} />
@@ -43,8 +43,11 @@ const alternates = (['es', 'en'] as const).map((l) => ({
         if (theme !== 'light' && theme !== 'dark') {
           theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }
-        document.documentElement.dataset.theme = theme;
-        document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#fafafa' : '#09090b';
+        const root = document.documentElement;
+        root.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#eeeae2' : '#11100f';
+        // Entrance and scroll motion only when the visitor has not asked for less.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion');
       })();
     </script>
   </head>
@@ -52,24 +55,7 @@ const alternates = (['es', 'en'] as const).map((l) => ({
     <a href="#contenido" class="skip">{ui[lang].skip}</a>
     <slot />
     <script>
-      // .is-scrolled switches the nav from "part of the background" to the sticky bar.
-      const root = document.documentElement;
-      let ticking = false;
-      const onScroll = () => {
-        root.classList.toggle('is-scrolled', scrollY > 24);
-        ticking = false;
-      };
-      addEventListener(
-        'scroll',
-        () => {
-          if (!ticking) {
-            ticking = true;
-            requestAnimationFrame(onScroll);
-          }
-        },
-        { passive: true },
-      );
-      onScroll();
+      import '../scripts/motion';
     </script>
   </body>
 </html>

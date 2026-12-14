@@ -1,31 +1,38 @@
 ---
-import Heading from './Heading.astro';
 import { copy } from '../data/profile';
 import { ui, getLang } from '../i18n';
 
 const lang = getLang(Astro.currentLocale);
 const t = copy(lang);
 const u = ui[lang];
-const icons = [
-  // What I do: code brackets
-  'M8 6 2 12l6 6M16 6l6 6-6 6',
-  // How I work: rocket-ish arrow (ship early)
-  'M5 19 19 5M9 5h10v10',
-  // What I'm after: people
-  'M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
-];
+const newLine = t.aboutTitle.replaceAll('*', '');
 ---
 
-<section id="sobre-mi" class="section">
+<!--
+  The title is a diff: the old sentence gets struck out in red and the real
+  one types itself in, the way a fix lands in a commit.
+-->
+<section id="sobre-mi" class="section about" aria-labelledby="about-title">
   <div class="wrap">
-    <Heading kicker={u.nav.about} title={t.aboutTitle} />
-    <p class="lead">{t.aboutLead}</p>
+    <p class="label" data-reveal>{u.nav.about}</p>
+
+    <div class="diff" data-diff>
+      <p class="row del" aria-hidden="true">
+        <span class="sign mono">−</span>
+        <span class="txt"><span class="strike">{t.aboutOld}</span></span>
+      </p>
+      <h2 id="about-title" class="row add">
+        <span class="sign mono" aria-hidden="true">+</span>
+        <span class="txt"><span class="type" style={`--chars:${newLine.length}`}>{newLine}</span></span>
+      </h2>
+    </div>
+
+    <p class="lead big" data-reveal>{t.aboutLead}</p>
+
     <div class="cols">
       {t.aboutCols.map((c, i) => (
-        <article class="col panel">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={icons[i]} /></svg>
-          </span>
+        <article data-reveal style={`--d:${i}`}>
+          <span class="mono n">{String(i + 1).padStart(2, '0')}</span>
           <h3>{c.title}</h3>
           <p>{c.text}</p>
         </article>
@@ -34,64 +41,181 @@ const icons = [
   </div>
 </section>
 
+<script>
+  const diff = document.querySelector<HTMLElement>('[data-diff]')!;
+  if (document.documentElement.classList.contains('motion')) {
+    diff.classList.add('armed');
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        diff.classList.add('play');
+        io.disconnect();
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(diff);
+  }
+</script>
+
 <style>
-  .lead {
-    max-width: 62ch;
-    margin: -24px 0 56px;
-    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
-    line-height: 1.55;
-    color: var(--text-2);
-    letter-spacing: -0.01em;
+  .diff {
+    margin: 22px 0 clamp(40px, 6vw, 72px);
+    font-size: clamp(1.9rem, 4.6vw, 4.4rem);
+    font-weight: 700;
+    font-stretch: 88%;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1.1em 1fr;
+    align-items: baseline;
+    margin: 0;
+    padding: 0.12em 0.2em 0.16em 0;
+    font: inherit;
+  }
+
+  .sign {
+    font-size: 0.5em;
+    text-align: center;
+  }
+
+  .del {
+    background: color-mix(in srgb, var(--red) 14%, transparent);
+    color: var(--muted);
+  }
+
+  .del .sign {
+    color: var(--red-text);
+  }
+
+  .add {
+    background: color-mix(in srgb, #2fb36d 16%, transparent);
+  }
+
+  .add .sign {
+    color: #1f8f52;
+  }
+
+  :global([data-theme='dark']) .add .sign {
+    color: #4fd08a;
+  }
+
+  /* The strike is a red bar drawn over the old sentence. */
+  .strike {
+    background: linear-gradient(var(--red), var(--red)) 0 56% / 100% 0.08em no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* ── Motion (only with html.motion) ── */
+  .armed .strike {
+    background-size: 0 0.08em;
+    transition: background-size 700ms var(--ease-in-out);
+  }
+
+  .armed .del {
+    transition: opacity 600ms var(--ease) 700ms;
+  }
+
+  .armed .add {
+    opacity: 0;
+    transition: opacity 200ms var(--ease) 900ms;
+  }
+
+  /* Typing: the sentence uncovers in steps, one per character, behind a caret. */
+  .armed .type {
+    display: inline-block;
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .armed.play .strike {
+    background-size: 100% 0.08em;
+  }
+
+  .armed.play .del {
+    opacity: 0.55;
+  }
+
+  .armed.play .add {
+    opacity: 1;
+  }
+
+  .armed.play .type {
+    animation: type calc(var(--chars) * 38ms) steps(var(--chars)) 1000ms forwards;
+  }
+
+  .armed.play .add .txt::after {
+    content: '';
+    display: inline-block;
+    width: 0.07em;
+    height: 0.9em;
+    margin-left: 0.05em;
+    vertical-align: -0.1em;
+    background: currentColor;
+    animation: caret 900ms steps(1) infinite;
+  }
+
+  @keyframes type {
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  @keyframes caret {
+    50% { opacity: 0; }
+  }
+
+  .big {
+    max-width: 34ch;
+    margin-left: auto;
+    font-size: clamp(1.3rem, 2.3vw, 2rem);
+    color: var(--ink);
   }
 
   .cols {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(20px, 3vw, 48px);
+    margin-top: clamp(56px, 8vw, 112px);
   }
 
-  .col {
-    padding: 26px;
-    transition:
-      border-color var(--base) var(--ease),
-      transform 400ms var(--ease);
+  .cols article {
+    padding-top: 16px;
+    border-top: 1.5px solid var(--ink);
   }
 
-  .col:hover {
-    border-color: var(--line-strong);
-    transform: translateY(-2px);
-  }
-
-  .icon {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-
-  .icon svg {
-    width: 20px;
-    height: 20px;
+  .n {
+    color: var(--red-text);
   }
 
   h3 {
-    margin: 20px 0 8px;
-    font-size: 1.1rem;
-    font-weight: 650;
-    letter-spacing: -0.02em;
+    margin: 10px 0 10px;
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-stretch: 88%;
+    letter-spacing: -0.01em;
   }
 
-  p {
-    margin: 0;
-    color: var(--muted);
+  .cols p {
+    color: var(--ink-2);
+  }
+
+  /* On phones the new line wraps, so typing would cut it mid-word: it just appears. */
+  @media (max-width: 760px) {
+    .armed .type {
+      clip-path: none;
+    }
+    .armed.play .type {
+      animation: none;
+    }
   }
 
   @media (max-width: 860px) {
     .cols {
       grid-template-columns: 1fr;
+    }
+    .big {
+      margin-left: 0;
     }
   }
 </style>

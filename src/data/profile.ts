@@ -105,6 +105,57 @@ export const profile = {
       contactTitle: '¿Tenés un lugar *para mí*?',
       contactNote:
         'Busco mi primer puesto en un equipo de desarrollo. Si te interesa lo que hago, escribime: contesto en el día.',
+
+      // "De la idea al servidor": rankingNuzlol told as a deploy, one stage per screen.
+      deployKicker: 'Un proyecto, de punta a punta',
+      deployTitle: 'Así llegó rankingNuzlol *de la idea al servidor*.',
+      deploy: [
+        {
+          step: 'Idea',
+          title: 'Mis amigos querían un ranking propio.',
+          text: 'Jugamos League of Legends en grupo y queríamos competir con reglas nuestras: un Nuzlocke en Flex, el Reto-Q en SoloQ y una tienda de cosméticos pagada con puntos.',
+          facts: [
+            { k: 'Para', v: 'Un grupo de amigos' },
+            { k: 'Desafíos', v: 'Nuzlocke · Reto-Q' },
+            { k: 'Extra', v: 'Tienda con puntos' },
+          ],
+        },
+        {
+          step: 'Código',
+          title: 'Python, Flask y PostgreSQL.',
+          text: 'Un worker en segundo plano trae partidas y rangos desde la API de Riot. Flask y SQLAlchemy arman el ranking, la ruleta del Nuzlocke y el lobby del Reto-Q.',
+          facts: [
+            { k: 'Backend', v: 'Flask · SQLAlchemy' },
+            { k: 'Datos', v: 'PostgreSQL' },
+            { k: 'Fuente', v: 'API de Riot' },
+            { k: 'Tests', v: 'pytest' },
+          ],
+        },
+        {
+          step: 'Servidor',
+          title: 'Un servidor Linux que configuré yo.',
+          text: 'Gunicorn sirve la app detrás de Caddy, que pone el HTTPS solo. El worker corre como un servicio aparte y systemd los levanta si se caen.',
+          facts: [
+            { k: 'Proxy', v: 'Caddy + HTTPS' },
+            { k: 'App', v: 'Gunicorn · systemd' },
+            { k: 'Worker', v: 'Servicio aparte' },
+            { k: 'Base', v: 'En la nube' },
+          ],
+        },
+        {
+          step: 'En línea',
+          title: 'Online, y mis amigos lo usan.',
+          text: 'Cada bug que encuentran es un commit más. Eso me enseñó más que cualquier tutorial.',
+          facts: [
+            { k: 'Estado', v: 'En producción' },
+            { k: 'Dirección', v: 'nuzlol.duckdns.org' },
+          ],
+        },
+      ],
+      // The line that gets crossed out above the "About" title.
+      aboutOld: 'Aprendí a programar con tutoriales.',
+      finale: 'Escribime',
+      clock: 'En Argentina son las',
     },
     en: {
       role: 'Student and web developer',
@@ -144,6 +195,55 @@ export const profile = {
       contactTitle: 'Got a spot *for me*?',
       contactNote:
         "I'm looking for my first role on a development team. If you like what I do, email me. I reply the same day.",
+
+      deployKicker: 'One project, end to end',
+      deployTitle: 'How rankingNuzlol went *from idea to server*.',
+      deploy: [
+        {
+          step: 'Idea',
+          title: 'My friends wanted their own ranking.',
+          text: 'We play League of Legends as a group and wanted to compete by our own rules: a Nuzlocke in Flex, the Reto-Q in SoloQ and a cosmetics shop paid with points.',
+          facts: [
+            { k: 'For', v: 'A group of friends' },
+            { k: 'Challenges', v: 'Nuzlocke · Reto-Q' },
+            { k: 'Extra', v: 'Points shop' },
+          ],
+        },
+        {
+          step: 'Code',
+          title: 'Python, Flask and PostgreSQL.',
+          text: 'A background worker pulls matches and ranks from the Riot API. Flask and SQLAlchemy build the ranking, the Nuzlocke roulette and the Reto-Q lobby.',
+          facts: [
+            { k: 'Backend', v: 'Flask · SQLAlchemy' },
+            { k: 'Data', v: 'PostgreSQL' },
+            { k: 'Source', v: 'Riot API' },
+            { k: 'Tests', v: 'pytest' },
+          ],
+        },
+        {
+          step: 'Server',
+          title: 'A Linux server I set up myself.',
+          text: 'Gunicorn serves the app behind Caddy, which handles HTTPS on its own. The worker runs as a separate service, and systemd brings both back if they crash.',
+          facts: [
+            { k: 'Proxy', v: 'Caddy + HTTPS' },
+            { k: 'App', v: 'Gunicorn · systemd' },
+            { k: 'Worker', v: 'Separate service' },
+            { k: 'Database', v: 'In the cloud' },
+          ],
+        },
+        {
+          step: 'Live',
+          title: 'Online, and my friends use it.',
+          text: 'Every bug they find is one more commit. That taught me more than any tutorial.',
+          facts: [
+            { k: 'Status', v: 'Live' },
+            { k: 'Address', v: 'nuzlol.duckdns.org' },
+          ],
+        },
+      ],
+      aboutOld: 'I learned to code from tutorials.',
+      finale: "Let's talk",
+      clock: "In Argentina it's",
     },
   },
 };

@@ -1,0 +1,500 @@
+---
+import { Image } from 'astro:assets';
+import { copy, accentParts } from '../data/profile';
+import { ui, getLang } from '../i18n';
+import Icon from './Icon.astro';
+import ranking from '../assets/projects/ranking-nuzlol/ranking.png';
+import history from '../assets/projects/ranking-nuzlol/history.png';
+import profileShot from '../assets/projects/ranking-nuzlol/profile.png';
+
+const lang = getLang(Astro.currentLocale);
+const t = copy(lang);
+const u = ui[lang];
+const stages = t.deploy;
+const keys = ['idea', 'code', 'server', 'live'] as const;
+const shots = [
+  { src: ranking, alt: lang === 'en' ? 'The group ranking with the podium and win streaks' : 'El ranking del grupo con el podio y las rachas' },
+  { src: history, alt: lang === 'en' ? 'A Nuzlocke challenge in progress with the champion pool' : 'Un desafío Nuzlocke en curso con el equipo de campeones' },
+  null,
+  { src: profileShot, alt: lang === 'en' ? "A player's profile on rankingNuzlol" : 'El perfil de un jugador en rankingNuzlol' },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<!--
+  rankingNuzlol told as a deploy. On wide screens with motion the four stages
+  share one sticky screen and swap as you scroll (each scroll "page" has a
+  marker); otherwise they stack, each in its own colour.
+-->
+<section id="deploy" class="deploy" style={`--n:${stages.length}`} aria-labelledby="deploy-title">
+  <header class="head wrap">
+    <p class="label" data-reveal>{t.deployKicker}</p>
+    <h2 id="deploy-title" class="title" data-reveal style="--d:1">
+      {accentParts(t.deployTitle).map((p) => (p.accent ? <em>{p.text}</em> : p.text))}
+    </h2>
+  </header>
+
+  <div class="track">
+    {stages.map((_, i) => <div class="marker" id={`paso-${i + 1}`} data-i={i}></div>)}
+    <div class="view">
+      {stages.map((s, i) => (
+        <article class:list={['stage', keys[i], { on: i === 0 }]} data-i={i} aria-label={`${u.step} ${i + 1}: ${s.step}`}>
+          <div class="wrap grid">
+            <p class="num poster" aria-hidden="true">{pad(i + 1)}</p>
+            <div class="copy">
+              <p class="label step">{u.step} {pad(i + 1)} · {s.step}</p>
+              <h3>{s.title}</h3>
+              <p class="text">{s.text}</p>
+              <dl>
+                {s.facts.map((f) => (
+                  <div>
+                    <dt>{f.k}</dt>
+                    <dd>{f.v}</dd>
+                  </div>
+                ))}
+              </dl>
+              {keys[i] === 'live' && (
+                <div class="links">
+                  <a href="https://nuzlol.duckdns.org" class="btn" target="_blank" rel="noopener">{u.openApp} <Icon name="external" /></a>
+                  <a href="https://github.com/ledesmanicolas05/rankingNuzlol" class="btn" target="_blank" rel="noopener"><Icon name="github" /> {u.code}</a>
+                </div>
+              )}
+            </div>
+            <div class="visual">
+              {shots[i] ? (
+                <figure class="shot">
+                  <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>nuzlol.duckdns.org</span></div>
+                  <Image src={shots[i]!.src} alt={shots[i]!.alt} widths={[640, 960, 1280]} sizes="(max-width: 900px) 92vw, 46vw" loading={i === 0 ? 'eager' : 'lazy'} />
+                </figure>
+              ) : (
+                <figure class="config">
+                  <figcaption class="label">{lang === 'en' ? 'Excerpt from the real config' : 'Extracto de la configuración real'}</figcaption>
+                  <pre><code><span class="c"># Caddyfile</span>
+nuzlol.duckdns.org {'{'}
+    encode gzip
+    reverse_proxy <b>127.0.0.1:8000</b>
+{'}'}
+
+<span class="c"># gunicorn.conf.py</span>
+bind    = <b>'127.0.0.1:8000'</b>
+workers = 2
+threads = 4
+
+<span class="c"># systemd</span>
+nuzlol-web.service     <span class="c">→</span> gunicorn
+nuzlol-worker.service  <span class="c">→</span> flask worker
+Restart=always</code></pre>
+                </figure>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+
+      <nav class="rail wrap" aria-label={t.deployKicker}>
+        {stages.map((s, i) => (
+          <a href={`#paso-${i + 1}`} class:list={{ on: i === 0 }} data-i={i}>
+            <span class="mono">{pad(i + 1)}</span> {s.step}
+          </a>
+        ))}
+        <span class="fill" aria-hidden="true"></span>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('.deploy')!;
+  const track = section.querySelector<HTMLElement>('.track')!;
+  const view = section.querySelector<HTMLElement>('.view')!;
+  const stages = [...section.querySelectorAll<HTMLElement>('.stage')];
+  const steps = [...section.querySelectorAll<HTMLElement>('.rail a')];
+  const sticky = matchMedia('(min-width: 901px)');
+  const moving = document.documentElement.classList.contains('motion');
+
+  const show = (i: number) => {
+    // The rail takes the live stage's ink colour.
+    view.dataset.dark = String(stages[i].classList.contains('code'));
+    stages.forEach((s, k) => s.classList.toggle('on', k === i));
+    steps.forEach((s, k) => {
+      s.classList.toggle('on', k === i);
+      s.toggleAttribute('aria-current', k === i);
+    });
+  };
+
+  if (moving) {
+    section.classList.add('pinned');
+
+    // Whichever marker crosses the middle of the screen is the live stage.
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) show(Number((e.target as HTMLElement).dataset.i));
+      },
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    const markers = [...section.querySelectorAll<HTMLElement>('.marker')];
+    markers.forEach((m) => io.observe(m));
+
+    // Tabbing into a stage that is not on screen scrolls to it.
+    stages.forEach((s, i) =>
+      s.addEventListener('focusin', () => {
+        if (sticky.matches && !s.classList.contains('on')) scrollTo({ top: markers[i].getBoundingClientRect().top + scrollY + 2 });
+      }),
+    );
+
+    // Rail fill follows the scroll through the whole track.
+    let queued = false;
+    const progress = () => {
+      queued = false;
+      if (!sticky.matches) return;
+      const r = track.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      view.style.setProperty('--p', p.toFixed(4));
+    };
+    addEventListener('scroll', () => queued || ((queued = true), requestAnimationFrame(progress)), { passive: true });
+    progress();
+  }
+</script>
+
+<style>
+  .deploy {
+    padding-top: clamp(88px, 12vw, 168px);
+  }
+
+  .head {
+    display: grid;
+    gap: 18px;
+    margin-bottom: clamp(40px, 6vw, 80px);
+  }
+
+  .head .title {
+    max-width: 16ch;
+    font-size: clamp(2.4rem, 6vw, 5.6rem);
+  }
+
+  .marker {
+    display: none;
+  }
+
+  /* ── Stage (shared by both layouts) ── */
+  .stage {
+    --s-bg: var(--st-idea);
+    --s-ink: #141312;
+    --s-muted: rgba(20, 19, 18, 0.62);
+    --s-line: rgba(20, 19, 18, 0.2);
+    --s-mark: #d8341a;
+    background: var(--s-bg);
+    color: var(--s-ink);
+    padding-block: clamp(56px, 8vw, 96px);
+  }
+
+  .code {
+    --s-bg: var(--st-code);
+    --s-ink: #ece8e0;
+    --s-muted: rgba(236, 232, 224, 0.6);
+    --s-line: rgba(236, 232, 224, 0.18);
+    --s-mark: #ff5536;
+  }
+
+  .server {
+    --s-bg: var(--st-server);
+    --s-mark: #141312;
+    --s-muted: rgba(20, 19, 18, 0.7);
+  }
+
+  .live {
+    --s-bg: var(--st-live);
+    --s-mark: #141312;
+    --s-muted: rgba(20, 19, 18, 0.66);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: auto minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: center;
+  }
+
+  .num {
+    font-size: clamp(8rem, 19vw, 18rem);
+    color: var(--s-mark);
+    align-self: start;
+    line-height: 0.78;
+  }
+
+  .step {
+    color: var(--s-muted);
+  }
+
+  h3 {
+    margin: 14px 0 16px;
+    font-size: clamp(1.9rem, 3.4vw, 3.2rem);
+    font-weight: 700;
+    font-stretch: 88%;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .text {
+    max-width: 44ch;
+    font-size: 1.06rem;
+  }
+
+  dl {
+    margin: 26px 0 0;
+    border-top: 1px solid var(--s-line);
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--s-line);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+
+  dt {
+    color: var(--s-muted);
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .stage .btn {
+    border-color: var(--s-ink);
+    color: var(--s-ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .stage .btn:hover {
+      background: var(--s-ink);
+      color: var(--s-bg);
+    }
+  }
+
+  /* ── Visuals ── */
+  .visual {
+    min-width: 0;
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  .shot {
+    overflow: hidden;
+    border: 1px solid var(--s-line);
+    background: #0d0d0c;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.55);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 12px;
+    background: #1b1a18;
+    color: rgba(236, 232, 224, 0.55);
+    font: 0.7rem var(--mono);
+  }
+
+  .bar i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(236, 232, 224, 0.2);
+  }
+
+  .bar span {
+    margin-left: 10px;
+  }
+
+  .shot img {
+    width: 100%;
+    height: auto;
+  }
+
+  .config {
+    padding: clamp(20px, 3vw, 32px);
+    background: #141312;
+    color: #ece8e0;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+  }
+
+  .config .label {
+    color: rgba(236, 232, 224, 0.55);
+  }
+
+  pre {
+    margin: 16px 0 0;
+    overflow-x: auto;
+    font: 0.86rem/1.6 var(--mono);
+  }
+
+  pre .c {
+    color: rgba(236, 232, 224, 0.45);
+  }
+
+  pre b {
+    font-weight: 400;
+    color: #ff6a4d;
+  }
+
+  /* ── Rail (sticky layout only) ── */
+  .rail {
+    display: none;
+  }
+
+  /* ── Sticky layout: wide screens with motion ── */
+  @media (min-width: 901px) {
+    .pinned .track {
+      position: relative;
+      height: calc(var(--n) * 100svh);
+    }
+
+    .pinned .marker {
+      display: block;
+      position: absolute;
+      left: 0;
+      width: 1px;
+      height: 100svh;
+    }
+
+    .pinned .marker:nth-child(1) { top: 0; }
+    .pinned .marker:nth-child(2) { top: 100svh; }
+    .pinned .marker:nth-child(3) { top: 200svh; }
+    .pinned .marker:nth-child(4) { top: 300svh; }
+
+    .pinned .view {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: hidden;
+    }
+
+    .pinned .stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding-block: 88px 96px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 500ms var(--ease);
+    }
+
+    .pinned .stage.on {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Inside the live stage, number, copy and picture come up one after another. */
+    .pinned .stage .num,
+    .pinned .stage .copy > *,
+    .pinned .stage .visual {
+      opacity: 0;
+      transform: translateY(40px);
+      transition:
+        opacity 600ms var(--ease),
+        transform 800ms var(--ease);
+    }
+
+    .pinned .stage .num {
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(20%);
+      transition:
+        clip-path 800ms var(--ease),
+        transform 800ms var(--ease),
+        opacity 1ms;
+    }
+
+    .pinned .stage.on .num,
+    .pinned .stage.on .copy > *,
+    .pinned .stage.on .visual {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(0 0 -5% 0);
+    }
+
+    .pinned .stage.on .copy > :nth-child(2) { transition-delay: 60ms; }
+    .pinned .stage.on .copy > :nth-child(3) { transition-delay: 120ms; }
+    .pinned .stage.on .copy > :nth-child(4) { transition-delay: 180ms; }
+    .pinned .stage.on .copy > :nth-child(5) { transition-delay: 240ms; }
+    .pinned .stage.on .visual { transition-delay: 100ms; }
+
+    .pinned .rail {
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      translate: -50% 0;
+      display: grid;
+      grid-template-columns: repeat(var(--n), 1fr);
+      border-top: 1px solid rgba(128, 124, 118, 0.45);
+      z-index: 2;
+      color: #141312;
+      border-top-color: rgba(20, 19, 18, 0.28);
+      transition: color 500ms var(--ease);
+    }
+
+    .pinned .view[data-dark='true'] .rail {
+      color: #ece8e0;
+      border-top-color: rgba(236, 232, 224, 0.25);
+    }
+
+    .rail a {
+      padding: 10px 0 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0.6;
+      transition: opacity var(--fast) var(--ease);
+    }
+
+    .rail a.on {
+      opacity: 1;
+    }
+
+    .rail .mono {
+      margin-right: 6px;
+    }
+
+    .rail .fill {
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: currentColor;
+      transform: scaleX(var(--p, 0));
+      transform-origin: 0 50%;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .rail a:hover {
+        opacity: 1;
+      }
+    }
+  }
+
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .num {
+      font-size: clamp(6rem, 30vw, 10rem);
+    }
+  }
+</style>

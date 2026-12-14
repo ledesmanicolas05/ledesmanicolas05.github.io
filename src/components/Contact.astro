@@ -8,156 +8,235 @@ const t = copy(lang);
 const u = ui[lang];
 const { contact } = profile;
 const year = new Date().getFullYear();
+const letters = [...t.finale.toUpperCase()];
 ---
 
-<section id="contacto" class="section contact">
+<!-- Always ink, in both themes: the page ends on the darkest note. -->
+<section id="contacto" class="contact" aria-labelledby="contact-title">
   <div class="wrap">
-    <div class="box panel">
-      <div class="glow" aria-hidden="true"></div>
-      <p class="kicker">{u.nav.contact}</p>
-      <h2 class="title big">
-        {accentParts(t.contactTitle).map((p) => (p.accent ? <span class="dim">{p.text}</span> : p.text))}
-      </h2>
-      <p class="note">{t.contactNote}</p>
-
-      <a href={`mailto:${contact.email}`} class="mail">
-        <Icon name="mail" />
-        <span>{contact.email}</span>
-        <Icon name="arrow" />
-      </a>
-
-      <div class="links">
-        <a href={contact.linkedin} class="btn" target="_blank" rel="noopener"><Icon name="linkedin" /> LinkedIn</a>
-        <a href={contact.github} class="btn" target="_blank" rel="noopener"><Icon name="github" /> GitHub</a>
-        {contact.cv && (
-          <a href={contact.cv} class="btn" download><Icon name="download" /> {u.cv}</a>
-        )}
+    <div class="top">
+      <div>
+        <p class="label" data-reveal>{u.nav.contact}</p>
+        <h2 id="contact-title" class="title" data-reveal style="--d:1">
+          {accentParts(t.contactTitle).map((p) => (p.accent ? <em>{p.text}</em> : p.text))}
+        </h2>
       </div>
+      <p class="lead" data-reveal style="--d:2">{t.contactNote}</p>
+    </div>
+
+    <div class="mail-row" data-reveal>
+      <a href={`mailto:${contact.email}`} class="mail link">{contact.email}</a>
+      <button type="button" class="btn copy" data-copy={contact.email} data-done={u.copied} aria-label={u.copyEmail}>
+        <span class="copy-label">{u.copy}</span>
+      </button>
+    </div>
+
+    <div class="links" data-reveal>
+      <a href={contact.linkedin} class="btn" target="_blank" rel="noopener"><Icon name="linkedin" /> LinkedIn</a>
+      <a href={contact.github} class="btn" target="_blank" rel="noopener"><Icon name="github" /> GitHub</a>
+      {contact.cv && <a href={contact.cv} class="btn" download><Icon name="download" /> {u.cv}</a>}
     </div>
   </div>
 
+  <a href={`mailto:${contact.email}`} class="finale poster" aria-label={`${t.finale}: ${contact.email}`} data-finale>
+    <span class="fit" aria-hidden="true">
+      {letters.map((l, i) => (
+        <span class="ch" style={`--i:${i}`}>{l === ' ' ? ' ' : l}</span>
+      ))}
+    </span>
+  </a>
+
   <footer class="wrap footer">
-    <span>© {year} {profile.name}</span>
-    <span>{u.made} · <a href="#inicio" class="link">{u.top} ↑</a></span>
+    <span class="mono">© {year} {profile.name}</span>
+    <span class="mono">{t.clock} <time data-clock>--:--</time></span>
+    <span class="mono">{u.made} · <a href="#inicio" class="link">{u.top} ↑</a></span>
   </footer>
 </section>
 
+<script>
+  // Copy the email, with a short "Copied" on the button.
+  const btn = document.querySelector<HTMLButtonElement>('[data-copy]')!;
+  const label = btn.querySelector('.copy-label')!;
+  const idle = label.textContent;
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy!);
+      label.textContent = btn.dataset.done!;
+      btn.classList.add('done');
+      setTimeout(() => {
+        label.textContent = idle;
+        btn.classList.remove('done');
+      }, 1800);
+    } catch {
+      location.href = `mailto:${btn.dataset.copy}`;
+    }
+  });
+
+  // The closing word spans the full width of the page.
+  const finale = document.querySelector<HTMLElement>('[data-finale]')!;
+  const word = finale.querySelector<HTMLElement>('.fit')!;
+  const fit = () => {
+    const w = finale.clientWidth;
+    word.style.fontSize = '100px';
+    word.style.fontSize = `${(100 * w) / word.scrollWidth}px`;
+  };
+  fit();
+  document.fonts.ready.then(fit);
+  new ResizeObserver(fit).observe(finale);
+
+  if (document.documentElement.classList.contains('motion')) {
+    finale.classList.add('armed');
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        finale.classList.add('play');
+        io.disconnect();
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(finale);
+  }
+</script>
+
 <style>
   .contact {
-    padding-bottom: 32px;
+    --bg: #141312;
+    --bg-2: #22211e;
+    --ink: #ece8e0;
+    --ink-2: #c9c4ba;
+    --muted: #9b958b;
+    --line: rgba(236, 232, 224, 0.14);
+    --line-strong: rgba(236, 232, 224, 0.32);
+    --red-text: #ff6a4d;
+    background: var(--bg);
+    color: var(--ink);
+    padding-top: clamp(88px, 12vw, 168px);
+    overflow: clip;
   }
 
-  .box {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
+  .top {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: clamp(20px, 4vw, 64px);
+    align-items: end;
+  }
+
+  .top .title {
+    margin-top: 18px;
+    font-size: clamp(2.6rem, 6.4vw, 6rem);
+  }
+
+  .mail-row {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
-    text-align: center;
-    padding: clamp(56px, 8vw, 96px) clamp(20px, 4vw, 48px);
-  }
-
-  /* Accent light rising from the bottom edge. */
-  .glow {
-    position: absolute;
-    left: 50%;
-    bottom: -60%;
-    z-index: -1;
-    width: 120%;
-    aspect-ratio: 2;
-    transform: translateX(-50%);
-    border-radius: 50%;
-    background: radial-gradient(closest-side, var(--accent-soft), transparent);
-    filter: blur(10px);
-  }
-
-  .big {
-    max-width: 14ch;
-    font-size: clamp(2.6rem, 7vw, 5.4rem);
-  }
-
-  .note {
-    margin-top: 20px;
+    gap: 14px 24px;
+    margin-top: clamp(40px, 6vw, 72px);
+    padding: clamp(18px, 2.4vw, 28px) 0;
+    border-block: 1px solid var(--line-strong);
   }
 
   .mail {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    max-width: 100%;
-    margin-top: 36px;
-    padding: 14px 20px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-md);
-    background: var(--surface-2);
-    font-size: clamp(1rem, 2.2vw, 1.3rem);
-    font-weight: 600;
+    font-size: clamp(1.3rem, 3.6vw, 3.2rem);
+    font-weight: 700;
+    font-stretch: 88%;
     letter-spacing: -0.02em;
-    transition:
-      border-color var(--base) var(--ease),
-      transform var(--fast) var(--ease),
-      box-shadow var(--base) var(--ease);
-  }
-
-  .mail span {
     overflow-wrap: anywhere;
+    background-size: 0 3px;
   }
 
-  .mail :global(svg) {
-    width: 20px;
-    height: 20px;
-    flex: none;
-    color: var(--muted);
-    transition: transform var(--base) var(--ease), color var(--base);
+  @media (hover: hover) and (pointer: fine) {
+    .mail:hover {
+      background-size: 100% 3px;
+    }
   }
 
-  .mail:hover {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
+  .copy {
+    margin-left: auto;
+    min-width: 118px;
+    justify-content: center;
   }
 
-  .mail:active {
-    transform: scale(0.98);
-  }
-
-  .mail:hover :global(svg:last-child) {
-    transform: translate(2px, -2px);
-    color: var(--accent);
+  .copy.done {
+    border-color: #2fb36d;
+    background: #2fb36d;
+    color: #141312;
   }
 
   .links {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 14px;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  /* ── Closing word ── */
+  .finale {
+    display: block;
+    width: min(100% - 2 * var(--gutter), var(--wrap));
+    margin: clamp(56px, 9vw, 120px) auto 0;
+    color: #ff5536;
+    line-height: 0.78;
+    transition: color var(--base) var(--ease);
+  }
+
+  .fit {
+    display: inline-flex;
+    white-space: nowrap;
+    font-size: 22vw;
+  }
+
+  .ch {
+    display: inline-block;
+    transition: transform 400ms var(--ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .finale:hover {
+      color: var(--ink);
+    }
+    .finale:hover .ch {
+      transform: translateY(-0.04em);
+      transition-delay: calc(var(--i) * 25ms);
+    }
+  }
+
+  .finale:focus-visible {
+    outline-offset: 8px;
+  }
+
+  .armed .ch {
+    transform: translateY(105%);
+    clip-path: inset(0 0 0 0);
+  }
+
+  .armed .fit {
+    overflow: hidden;
+    padding-bottom: 0.04em;
+  }
+
+  .armed.play .ch {
+    transform: none;
+    transition: transform 900ms var(--ease);
+    transition-delay: calc(var(--i) * 45ms);
   }
 
   .footer {
     display: flex;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 32px;
-    font-size: 0.84rem;
+    justify-content: space-between;
+    gap: 10px 24px;
+    padding: 22px 0 28px;
+    border-top: 1px solid var(--line);
     color: var(--muted);
   }
 
-  .footer a {
-    color: var(--text);
-  }
-
-  @media (max-width: 520px) {
-    .mail {
-      font-size: 0.95rem;
-      padding: 12px 14px;
+  @media (max-width: 760px) {
+    .top {
+      grid-template-columns: 1fr;
     }
-    .mail :global(svg:last-child) {
-      display: none;
-    }
-    .links .btn {
-      flex: 1 1 auto;
+    .copy {
+      margin-left: 0;
     }
   }
 </style>
