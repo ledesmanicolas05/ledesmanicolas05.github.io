@@ -15,17 +15,17 @@ cover: ../../assets/projects/ranking-nuzlol/profile.png
 coverAlt: Perfil de un jugador en rankingNuzlol, con su rango en SoloQ y Flex y su equipo del desafío
 gallery:
   - src: ../../assets/projects/ranking-nuzlol/ranking.png
-    alt: Tabla del ranking Nuzlol con el equipo, la línea y el estado de cada jugador
-    altEn: The Nuzlol ranking table with each player's team, lane and status
+    alt: Ranking del grupo con el podio, las rachas de victorias y los movimientos del Nuzlocke
+    altEn: The group ranking with the podium, win streaks and Nuzlocke activity feed
   - src: ../../assets/projects/ranking-nuzlol/history.png
-    alt: Desafío en curso con el equipo de campeones y las partidas del jugador
-    altEn: A challenge in progress with the champion pool and the player's matches
+    alt: Desafío en curso con el equipo de campeones, el cementerio y las partidas del jugador
+    altEn: A challenge in progress with the champion pool, the graveyard and the player's matches
   - src: ../../assets/projects/ranking-nuzlol/retoq.png
     alt: Lobby del Reto-Q con los jugadores esperando para empezar
     altEn: The Reto-Q lobby with players waiting to start
   - src: ../../assets/projects/ranking-nuzlol/profile-2.png
-    alt: Perfil de otro jugador con su rango en SoloQ y Flex
-    altEn: Another player's profile with their SoloQ and Flex rank
+    alt: "Perfil de otro jugador con cosméticos de la tienda: marco, título y fondo"
+    altEn: "Another player's profile with shop cosmetics: frame, title and banner"
 tech: [Python, Flask, PostgreSQL, SQLAlchemy, JavaScript, HTML, CSS, Riot API, Linux, Caddy]
 highlights:
   - Sincroniza partidas y rangos desde la API de Riot con un worker en segundo plano.
